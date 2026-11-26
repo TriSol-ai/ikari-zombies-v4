@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ikari Zombies - Commercial Edition (v4)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Section 3: Responsive 16:9 Canvas Scaling */
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 177.78vh;
+            max-height: 56.25vw;
+            aspect-ratio: 16 / 9;
+            background: #111;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.95);
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: #141414;
+            cursor: crosshair;
+        }
+        /* Fullscreen UI Overlays */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(5, 8, 10, 0.90);
+            text-align: center;
+            z-index: 20;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1 {
+            font-size: clamp(28px, 4.5vw, 50px);
+            color: #2ecc71;
+            text-shadow: 0 0 18px rgba(46, 204, 113, 0.65);
+            margin-bottom: 8px;
+            letter-spacing: 4px;
+        }
+        h2 {
+            font-size: clamp(22px, 3.2vw, 34px);
+            color: #e74c3c;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+        p {
+            font-size: clamp(13px, 1.5vw, 17px);
+            color: #cccccc;
+            margin: 5px 0;
+            max-width: 85%;
+            line-height: 1.35;
+        }
+        /* Section 5: Commercial Menu Buttons, Badges & Modals */
+        .badge-bar {
+            display: flex;
+            gap: 14px;
+            margin: 8px 0 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: clamp(12px, 1.3vw, 15px);
+            color: #f1c40f;
+            font-weight: bold;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .menu-btn {
+            background: #1e272e;
+            color: #ffffff;
+            border: 2px solid #2ecc71;
+            padding: 10px 20px;
+            font-family: inherit;
+            font-size: clamp(13px, 1.4vw, 17px);
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.1s, background 0.15s;
+            letter-spacing: 1px;
+        }
+        .menu-btn:hover {
+            background: #2ecc71;
+            color: #050505;
+            transform: scale(1.03);
+        }
+        .menu-btn.secondary {
+            border-color: #3498db;
+        }
+        .menu-btn.secondary:hover {
+            background: #3498db;
+            color: #fff;
+        }
+        .menu-btn.ad-btn {
+            border-color: #f1c40f;
+            background: rgba(241, 196, 15, 0.15);
+            color: #f1c40f;
+        }
+        .menu-btn.ad-btn:hover {
+            background: #f1c40f;
+            color: #000;
+        }
+        .menu-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-prompt {
+            margin-top: 16px;
+            font-size: clamp(14px, 1.6vw, 19px);
+            color: #f1c40f;
+            animation: pulse 1.2s infinite ease-in-out;
+            cursor: pointer;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+            100% { opacity: 0.4; transform: scale(0.98); }
+        }
+        /* Settings & Shop Grids */
+        .panel-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 10px;
+            width: 85%;
+            max-width: 680px;
+            margin: 12px 0;
+            text-align: left;
+        }
+        .panel-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 12px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 13px;
+        }
+        .panel-card label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ecf0f1;
+            font-weight: bold;
+        }
+        .panel-card input[type="range"] {
+            width: 100%;
+            accent-color: #2ecc71;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 24px;
+            background: rgba(255,255,255,0.06);
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: clamp(13px, 1.4vw, 16px);
+            text-align: left;
+        }
+        /* In-game HUD */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 10;
+            font-weight: bold;
+            font-size: clamp(13px, 1.5vw, 18px);
+            text-shadow: 2px 2px 4px #000;
+        }
+        .hud-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .hud-stat span {
+            color: #f39c12;
+        }
+        #hud-hearts {
+            font-size: clamp(15px, 1.8vw, 21px);
+            letter-spacing: 2px;
+            color: #e74c3c;
+        }
+        #hud-mute-btn {
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        #hud-mute-btn:hover {
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+        /* Boss Health Bar */
+        #boss-hud {
+            position: absolute;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 52%;
+            z-index: 11;
+            pointer-events: none;
+            text-align: center;
+        }
+        #boss-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff4757;
+            text-shadow: 1px 1px 3px #000;
+            letter-spacing: 2px;
+            margin-bottom: 3px;
+        }
+        #boss-hp-bg {
+            width: 100%;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #ff4757;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        #boss-hp-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #c0392b, #ff4757);
+            transition: width 0.08s linear;
+        }
+        /* Boss Warning Banner */
+        #boss-warning {
+            position: absolute;
+            top: 38%;
+            left: 0;
+            width: 100%;
+            background: rgba(192, 57, 43, 0.88);
+            border-top: 3px solid #f1c40f;
+            border-bottom: 3px solid #f1c40f;
+            padding: 14px 0;
+            text-align: center;
+            z-index: 15;
+            pointer-events: none;
+        }
+        #boss-warning h2 {
+            color: #fff;
+            margin: 0;
+            font-size: clamp(22px, 3vw, 34px);
+            animation: pulse 0.5s infinite;
+        }
+        /* Section 1: Functional Touch Controls */
+        #touch-controls {
+            position: absolute;
+            bottom: 14px;
+            left: 0;
+            width: 100%;
+            height: 130px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 22px;
+            pointer-events: none;
+            z-index: 12;
+        }
+        .touch-pad {
+            width: 115px;
+            height: 115px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            position: relative;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        .touch-stick {
+            width: 46px;
+            height: 46px;
+            background: rgba(46, 204, 113, 0.55);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 32.5px;
+            left: 32.5px;
+            pointer-events: none;
+        }
+        #touch-aim .touch-stick {
+            background: rgba(231, 76, 60, 0.55);
+        }
+        #touch-grenade {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(243, 156, 18, 0.35);
+            border: 2px solid #f39c12;
+            color: #fff;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 12px;
+            pointer-events: auto;
+            touch-action: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <canvas id="gameCanvas" width="960" height="540" tabindex="0"></canvas>
+
+        <!-- In-game HUD -->
+        <div id="hud" class="hidden">
+            <div class="hud-stat">
+                <div id="hud-hearts">♥♥♥</div>
+                <div>WEAPON: <span id="hud-weapon">PISTOL (INF)</span></div>
+                <div>AMMO: <span id="hud-ammo">30</span> | GREN: <span id="hud-grenades">1</span></div>
+            </div>
+            <div class="hud-stat" style="align-items: center;">
+                <div>ARENA <span id="hud-arena">1</span> / 5</div>
+                <div style="font-size: clamp(20px, 2.4vw, 28px); color: #e74c3c;"><span id="hud-timer">60</span>s</div>
+                <div id="hud-buff" style="font-size: 13px; color: #00f0ff;"></div>
+            </div>
+            <div class="hud-stat" style="align-items: flex-end;">
+                <div>SCORE: <span id="hud-score">0</span></div>
+                <div>KILLS: <span id="hud-kills">0</span></div>
+                <button id="hud-mute-btn" type="button">🔊 MUTE [M]</button>
+            </div>
+        </div>
+
+        <!-- Boss Health Bar -->
+        <div id="boss-hud" class="hidden">
+            <div id="boss-name">MUTANT RUNNER</div>
+            <div id="boss-hp-bg"><div id="boss-hp-fill"></div></div>
+        </div>
+
+        <!-- Boss Warning Banner -->
+        <div id="boss-warning" class="hidden">
+            <h2 id="boss-warning-text">⚠️ BOSS APPROACHING ⚠️</h2>
+        </div>
+
+        <!-- Title Screen -->
+        <div id="screen-title" class="overlay">
+            <h1>IKARI ZOMBIES</h1>
+            <div class="badge-bar">
+                <div class="badge">🏆 BEST SCORE: <span id="title-highscore">0</span></div>
+                <div class="badge">🛡️ BEST ARENA: <span id="title-bestarena">1</span>/5</div>
+                <div class="badge">⚙️ SCRAP: <span id="title-scrap">0</span></div>
+            </div>
+            <p>Move: <strong>WASD / Left Stick</strong> | Aim & Fire: <strong>Mouse / Arrows / Right Stick</strong></p>
+            <p>Grenade: <strong>G / Space / LB</strong> | Empty Mag: <strong>Auto-Melee Shove</strong></p>
+            <div class="btn-row">
+                <button class="menu-btn" id="start-btn" type="button">▶ PLAY</button>
+                <button class="menu-btn secondary" id="open-shop-btn" type="button">🛠️ UPGRADES</button>
+                <button class="menu-btn secondary" id="open-settings-btn" type="button">⚙️ SETTINGS</button>
+                <button class="menu-btn ad-btn" id="title-supply-btn" type="button">🎬 SUPPLY DROP (SHOTGUN +1 GREN)</button>
+            </div>
+        </div>
+
+        <!-- Upgrades / Loadout Shop Overlay -->
+        <div id="screen-shop" class="overlay hidden">
+            <h1 style="color: #3498db;">ARMORY UPGRADES</h1>
+            <div class="badge-bar">
+                <div class="badge">⚙️ AVAILABLE SCRAP: <span id="shop-scrap">0</span></div>
+            </div>
+            <div class="panel-grid" id="shop-grid"></div>
+            <div class="btn-row">
+                <button class="menu-btn" id="close-shop-btn" type="button">← BACK TO TITLE</button>
+            </div>
+        </div>
+
+        <!-- Settings Overlay -->
+        <div id="screen-settings" class="overlay hidden">
+            <h1 style="color: #f1c40f;">SETTINGS</h1>
+            <div class="panel-grid">
+                <div class="panel-card">
+                    <label>Master Volume <span id="val-master">80%</span></label>
+                    <input type="range" id="opt-master" min="0" max="100" value="80">
+                </div>
+                <div class="panel-card">
+                    <label>SFX Volume <span id="val-sfx">90%</span></label>
+                    <input type="range" id="opt-sfx" min="0" max="100" value="90">
+                </div>
+                <div class="panel-card">
+                    <label>Music Volume <span id="val-music">45%</span></label>
+                    <input type="range" id="opt-music" min="0" max="100" value="45">
+                </div>
+                <div class="panel-card">
+                    <label>Screen Shake <input type="checkbox" id="opt-shake" checked></label>
+                    <label>Mobile Aim Assist / Auto-Fire <input type="checkbox" id="opt-aimassist" checked></label>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="menu-btn" id="close-settings-btn" type="button">✓ SAVE & CLOSE</button>
+            </div>
+        </div>
+
+        <!-- Pause Screen -->
+        <div id="screen-pause" class="overlay hidden">
+            <h1>PAUSED</h1>
+            <div class="panel-grid">
+                <div class="panel-card">
+                    <label>Master Volume <span id="pause-val-master">80%</span></label>
+                    <input type="range" id="pause-opt-master" min="0" max="100" value="80">
+                </div>
+                <div class="panel-card">
+                    <label>Music Volume <span id="pause-val-music">45%</span></label>
+                    <input type="range" id="pause-opt-music" min="0" max="100" value="45">
+                </div>
+                <div class="panel-card">
+                    <label>Screen Shake <input type="checkbox" id="pause-opt-shake" checked></label>
+                </div>
+                <div class="panel-card">
+                    <label>Mobile Aim Assist <input type="checkbox" id="pause-opt-aimassist" checked></label>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="menu-btn" id="resume-btn" type="button">▶ RESUME [ESC]</button>
+                <button class="menu-btn secondary" id="quit-title-btn" type="button">🏠 TITLE SCREEN</button>
+            </div>
+        </div>
+
+        <!-- Arena Cleared Screen -->
+        <div id="screen-cleared" class="overlay hidden">
+            <h1 style="color: #3498db;">ARENA CLEARED!</h1>
+            <p id="cleared-text">Prepare for the next zone...</p>
+            <p style="color: #95a5a6; font-size: 13px;" id="interstitial-status">[Interstitial Ad Break Ready]</p>
+            <div class="btn-row">
+                <button class="menu-btn" id="next-arena-btn" type="button">▶ CONTINUE TO NEXT ARENA</button>
+                <button class="menu-btn ad-btn" id="cleared-supply-btn" type="button">🎬 SUPPLY DROP (SHOTGUN +1 GREN)</button>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="screen-gameover" class="overlay hidden">
+            <h2>YOU WERE OVERRUN</h2>
+            <div id="go-new-record" class="badge hidden" style="border-color:#2ecc71; color:#2ecc71;">★ NEW HIGH SCORE! ★</div>
+            <div class="stats-grid">
+                <div>Final Score: <span id="go-score" style="color:#f1c40f;">0</span></div>
+                <div>Reached Arena: <span id="go-arena" style="color:#3498db;">1</span> / 5</div>
+                <div>Total Kills: <span id="go-kills" style="color:#e74c3c;">0</span></div>
+                <div>Melee Kills: <span id="go-melee" style="color:#e67e22;">0</span></div>
+                <div>Accuracy: <span id="go-acc" style="color:#2ecc71;">0%</span></div>
+                <div>Bosses Defeated: <span id="go-bosses" style="color:#9b59b6;">0</span></div>
+                <div style="grid-column: span 2; color:#f1c40f; text-align:center;">Scrap Earned: +<span id="go-scrap">0</span></div>
+            </div>
+            <div class="btn-row">
+                <button class="menu-btn ad-btn" id="revive-btn" type="button">🎬 SECOND WIND (REVIVE + FULL AMMO + 3s SHIELD)</button>
+                <button class="menu-btn ad-btn" id="go-double-scrap-btn" type="button">🎬 2X SCRAP EARNED</button>
+                <button class="menu-btn" id="restart-go-btn" type="button">↻ RESTART</button>
+                <button class="menu-btn secondary" id="share-go-btn" type="button">📋 SHARE SCORE</button>
+            </div>
+        </div>
+
+        <!-- Victory Screen -->
+        <div id="screen-victory" class="overlay hidden">
+            <h1 style="color: #f1c40f;">SURVIVED!</h1>
+            <div id="vic-new-record" class="badge hidden" style="border-color:#2ecc71; color:#2ecc71;">★ NEW HIGH SCORE! ★</div>
+            <div class="stats-grid">
+                <div>Final Score: <span id="vic-score" style="color:#f1c40f;">0</span></div>
+                <div>Total Kills: <span id="vic-kills" style="color:#e74c3c;">0</span></div>
+                <div>Melee Kills: <span id="vic-melee" style="color:#e67e22;">0</span></div>
+                <div>Accuracy: <span id="vic-acc" style="color:#2ecc71;">0%</span></div>
+                <div>Bosses Defeated: <span id="vic-bosses" style="color:#9b59b6;">0</span></div>
+                <div>Scrap Earned: +<span id="vic-scrap" style="color:#f1c40f;">0</span></div>
+            </div>
+            <div class="btn-row">
+                <button class="menu-btn ad-btn" id="vic-double-scrap-btn" type="button">🎬 2X SCRAP EARNED</button>
+                <button class="menu-btn" id="restart-vic-btn" type="button">↻ PLAY AGAIN</button>
+                <button class="menu-btn secondary" id="share-vic-btn" type="button">📋 SHARE VICTORY</button>
+            </div>
+        </div>
+
+        <!-- Touch Controls -->
+        <div id="touch-controls">
+            <div id="touch-move" class="touch-pad"><div class="touch-stick" id="stick-move"></div></div>
+            <button id="touch-grenade" type="button">GREN</button>
+            <div id="touch-aim" class="touch-pad"><div class="touch-stick" id="stick-aim"></div></div>
+        </div>
+    </div>
+
+<script>
+/* ==========================================================================
+   1. PERSISTENCE, SETTINGS & MONETIZATION SDK HOOKS (Section 5)
+   ========================================================================== */
+const StorageManager = {
+    KEY: 'ikari_zombies_save_v4',
+    data: {
+        highScore: 0,
+        bestArena: 1,
+        scrap: 0,
+        upgrades: {
+            ammo: 0,      // +5 starting ammo per level (max 5)
+            grenade: 0,   // +1 max & starting grenade per level (max 2)
+            melee: 0,     // -15% melee cooldown per level (max 3)
+            flashlight: 0 // +15% flashlight range per level (max 3)
+        },
+        settings: {
+            masterVol: 0.8,
+            sfxVol: 0.9,
+            musicVol: 0.45,
+            muted: false,
+            screenShake: true,
+            aimAssist: true
+        }
+    },
+    load() {
+        try {
+            const raw = localStorage.getItem(this.KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                this.data.highScore = parsed.highScore || 0;
+                this.data.bestArena = parsed.bestArena || 1;
+                this.data.scrap = parsed.scrap || 0;
+                if (parsed.upgrades) Object.assign(this.data.upgrades, parsed.upgrades);
+                if (parsed.settings) Object.assign(this.data.settings, parsed.settings);
+            }
+        } catch (e) {}
+    },
+    save() {
+        try {
+            localStorage.setItem(this.KEY, JSON.stringify(this.data));
+        } catch (e) {}
+    }
+};
+StorageManager.load();
+
+// Portal-ready Ad SDK wrapper (hooks cleanly into CrazyGames / Poki / AdinPlay SDKs)
+const AdBridge = {
+    showRewarded(placement, onReward) {
+        if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad) {
+            window.CrazyGames.SDK.ad.requestAd('rewarded', {
+                adFinished: () => onReward(),
+                adError: () => onReward()
+            });
+            return;
+        }
+        // Built-in simulated ad fallback for local testing
+        onReward();
+    },
+    showInterstitial(onComplete) {
+        if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad) {
+            window.CrazyGames.SDK.ad.requestAd('midgame', {
+                adFinished: () => { if (onComplete) onComplete(); },
+                adError: () => { if (onComplete) onComplete(); }
+            });
+            return;
+        }
+        if (onComplete) onComplete();
+    }
+};
+
+
+/* ==========================================================================
+   2. SOUND SYSTEM (Section 1 dt Timers + Section 4 Dark Synth & Pitch Shift)
+   ========================================================================== */
+class SoundSystem {
+    constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.sfxGain = null;
+        this.musicGain = null;
+        this.musicFilter = null;
+        this.isUnlocked = false;
+
+        this.heartbeatTimer = 0;
+        this.musicStepTimer = 0;
+        this.musicStep = 0;
+        this.bassNotes = [55, 55, 65.41, 55, 73.42, 65.41, 49.0, 55]; // Dark A-minor synth pulse
+
+        this.useExternalFiles = false;
+        this.audioFiles = {
+            gunshot: new Audio('gunshot.mp3'),
+            emptyClick: new Audio('click.mp3'),
+            groan: new Audio('groan.mp3'),
+            pickup: new Audio('pickup.mp3'),
+            heartbeat: new Audio('heartbeat.mp3')
+        };
+    }
+
+    unlockAudio() {
+        try {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.sfxGain = this.ctx.createGain();
+                    this.musicGain = this.ctx.createGain();
+                    this.musicFilter = this.ctx.createBiquadFilter();
+
+                    this.musicFilter.type = 'lowpass';
+                    this.musicFilter.frequency.value = 900;
+
+                    this.sfxGain.connect(this.masterGain);
+                    this.musicGain.connect(this.musicFilter);
+                    this.musicFilter.connect(this.masterGain);
+                    this.masterGain.connect(this.ctx.destination);
+                    this.applyVolumes();
+                }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+            this.isUnlocked = true;
+        } catch (e) {}
+    }
+
+    applyVolumes() {
+        if (!this.ctx || !this.masterGain) return;
+        const s = StorageManager.data.settings;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.setValueAtTime(s.muted ? 0 : s.masterVol, now);
+        this.sfxGain.gain.setValueAtTime(s.sfxVol, now);
+        this.musicGain.gain.setValueAtTime(s.musicVol * 0.35, now);
+    }
+
+    updateMusic(dt, isPaused, isLowAmmo, isPlaying) {
+        if (!this.isUnlocked || !this.ctx || !isPlaying) return;
+
+        // Muffle music dynamically when paused or at low ammo
+        const targetCutoff = isPaused ? 220 : (isLowAmmo ? 360 : 950);
+        this.musicFilter.frequency.setTargetAtTime(targetCutoff, this.ctx.currentTime, 0.12);
+
+        if (isPaused) return;
+
+        this.musicStepTimer += dt;
+        const stepDuration = isLowAmmo ? 0.20 : 0.25;
+        if (this.musicStepTimer >= stepDuration) {
+            this.musicStepTimer -= stepDuration;
+            const freq = this.bassNotes[this.musicStep % this.bassNotes.length];
+            this.musicStep++;
+
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const env = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+
+            env.gain.setValueAtTime(0.28, now);
+            env.gain.exponentialRampToValueAtTime(0.001, now + stepDuration * 0.9);
+
+            osc.connect(env);
+            env.connect(this.musicGain);
+            osc.start(now);
+            osc.stop(now + stepDuration * 0.92);
+        }
+    }
+
+    playGunshot(weaponType = 'PISTOL') {
+        if (!this.isUnlocked || !this.ctx) return;
+        if (this.useExternalFiles) {
+            this.playFile(this.audioFiles.gunshot);
+            return;
+        }
+
+        const now = this.ctx.currentTime;
+        const pitchJitter = 0.85 + Math.random() * 0.30; // +/- 15% randomization
+
+        if (weaponType === 'RAILGUN') {
+            // Sci-fi zap for Railgun
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(1400 * pitchJitter, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+            gain.gain.setValueAtTime(0.55, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+            osc.connect(gain);
+            gain.connect(this.sfxGain);
+            osc.start(now);
+            osc.stop(now + 0.18);
+            return;
+        }
+
+        const duration = weaponType === 'SHOTGUN' ? 0.22 : (weaponType === 'MACHINEGUN' ? 0.08 : 0.11);
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        const baseFreq = weaponType === 'SHOTGUN' ? 650 : 1050;
+        filter.frequency.setValueAtTime(baseFreq * pitchJitter, now);
+        filter.frequency.exponentialRampToValueAtTime(85, now + duration);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(weaponType === 'SHOTGUN' ? 0.95 : 0.7, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.sfxGain);
+        noise.start(now);
+    }
+
+    playMeleeSwing() {
+        if (!this.isUnlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.1);
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.1);
+    }
+
+    playEmptyClick() {
+        if (!this.isUnlocked || !this.ctx) return;
+        if (this.useExternalFiles) {
+            this.playFile(this.audioFiles.emptyClick);
+            return;
+        }
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(850, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.035);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.035);
+    }
+
+    playGroan() {
+        if (!this.isUnlocked || !this.ctx) return;
+        if (this.useExternalFiles) {
+            this.playFile(this.audioFiles.groan);
+            return;
+        }
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        const startFreq = 80 + Math.random() * 40;
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.linearRampToValueAtTime(startFreq - 30, now + 0.28);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.28);
+    }
+
+    playPickup() {
+        if (!this.isUnlocked || !this.ctx) return;
+        if (this.useExternalFiles) {
+            this.playFile(this.audioFiles.pickup);
+            return;
+        }
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.09);
+    }
+
+    playExplosion() {
+        if (!this.isUnlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.45);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(35, now + 0.45);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(1.0, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.sfxGain);
+        noise.start(now);
+    }
+
+    playBossRoar() {
+        if (!this.isUnlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.65);
+        gain.gain.setValueAtTime(0.65, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.65);
+    }
+
+    playTankSlam() {
+        if (!this.isUnlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(130, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.4);
+        gain.gain.setValueAtTime(0.95, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.4);
+    }
+
+    playPlayerHurt() {
+        if (!this.isUnlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.22);
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.22);
+    }
+
+    // Section 1: dt-driven heartbeat accumulator (pauses properly when PAUSED)
+    updateHeartbeat(dt, intervalSec) {
+        if (!this.isUnlocked || !this.ctx) return;
+        this.heartbeatTimer += dt;
+        if (this.heartbeatTimer >= intervalSec) {
+            this.heartbeatTimer = 0;
+            if (this.useExternalFiles) {
+                this.playFile(this.audioFiles.heartbeat);
+                return;
+            }
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(60, now);
+            osc.frequency.exponentialRampToValueAtTime(20, now + 0.12);
+            gain.gain.setValueAtTime(0.45, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+            osc.connect(gain);
+            gain.connect(this.sfxGain);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        }
+    }
+
+    playFile(audioObject) {
+        if (!audioObject) return;
+        const soundClone = audioObject.cloneNode();
+        soundClone.volume = StorageManager.data.settings.muted ? 0 : StorageManager.data.settings.sfxVol;
+        soundClone.play().catch(() => {});
+    }
+}
+const sound = new SoundSystem();
+
+
+/* ==========================================================================
+   3. INPUT MANAGER (Section 1: Full Touch Listeners + Keyboard/Mouse/Gamepad)
+   ========================================================================== */
+class InputManager {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.keys = {};
+        this.moveDir = { x: 0, y: 0 };
+        this.aimDir = { x: 0, y: 0, isFire: false, angle: null };
+        this.mousePos = { x: 0, y: 0 };
+        this.mouseDown = false;
+        this.usingMouse = false;
+        this.pausePressed = false;
+        this.confirmPressed = false;
+        this.grenadePressed = false;
+        this.mutePressed = false;
+
+        // Touch state
+        this.isTouchDevice = false;
+        this.touchMove = { id: null, x: 0, y: 0 };
+        this.touchAim = { id: null, x: 0, y: 0, active: false };
+        this.touchGrenadeTriggered = false;
+
+        const unlockAndFocus = () => {
+            sound.unlockAudio();
+        };
+
+        window.addEventListener('keydown', (e) => {
+            unlockAndFocus();
+            this.keys[e.code] = true;
+            if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                this.usingMouse = false;
+            }
+        }, false);
+
+        window.addEventListener('keyup', (e) => {
+            this.keys[e.code] = false;
+        }, false);
+
+        window.addEventListener('mousemove', (e) => {
+            if (!this.canvas || this.isTouchDevice) return;
+            const rect = this.canvas.getBoundingClientRect();
+            this.mousePos.x = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+            this.mousePos.y = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+            this.usingMouse = true;
+        }, false);
+
+        window.addEventListener('mousedown', (e) => {
+            unlockAndFocus();
+            if (this.isTouchDevice) return;
+            if (e.button === 0 && e.target === this.canvas) {
+                this.mouseDown = true;
+                this.usingMouse = true;
+            }
+        }, false);
+
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 0) {
+                this.mouseDown = false;
+            }
+        }, false);
+
+        window.addEventListener('click', unlockAndFocus, false);
+        window.addEventListener('gamepadconnected', unlockAndFocus, false);
+
+        this.setupTouch();
+    }
+
+    setupTouch() {
+        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (!hasTouch) return;
+
+        this.isTouchDevice = true;
+        const touchContainer = document.getElementById('touch-controls');
+        if (touchContainer) touchContainer.style.display = 'flex';
+
+        const movePad = document.getElementById('touch-move');
+        const aimPad = document.getElementById('touch-aim');
+        const moveStick = document.getElementById('stick-move');
+        const aimStick = document.getElementById('stick-aim');
+        const grenBtn = document.getElementById('touch-grenade');
+
+        const bindStick = (pad, stick, stateObj, isAim) => {
+            const maxRadius = 35;
+            const updateStick = (clientX, clientY) => {
+                const rect = pad.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxRadius) {
+                    dx = (dx / dist) * maxRadius;
+                    dy = (dy / dist) * maxRadius;
+                }
+                stick.style.transform = `translate(${dx}px, ${dy}px)`;
+                stateObj.x = dx / maxRadius;
+                stateObj.y = dy / maxRadius;
+                if (isAim) stateObj.active = Math.hypot(stateObj.x, stateObj.y) > 0.18;
+            };
+
+            pad.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                sound.unlockAudio();
+                if (stateObj.id === null && e.changedTouches.length > 0) {
+                    const t = e.changedTouches[0];
+                    stateObj.id = t.identifier;
+                    updateStick(t.clientX, t.clientY);
+                }
+            }, { passive: false });
+
+            pad.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    const t = e.changedTouches[i];
+                    if (t.identifier === stateObj.id) {
+                        updateStick(t.clientX, t.clientY);
+                    }
+                }
+            }, { passive: false });
+
+            const resetStick = (e) => {
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === stateObj.id) {
+                        stateObj.id = null;
+                        stateObj.x = 0;
+                        stateObj.y = 0;
+                        if (isAim) stateObj.active = false;
+                        stick.style.transform = 'translate(0px, 0px)';
+                    }
+                }
+            };
+            pad.addEventListener('touchend', resetStick, { passive: false });
+            pad.addEventListener('touchcancel', resetStick, { passive: false });
+        };
+
+        if (movePad && moveStick) bindStick(movePad, moveStick, this.touchMove, false);
+        if (aimPad && aimStick) bindStick(aimPad, aimStick, this.touchAim, true);
+
+        if (grenBtn) {
+            grenBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                sound.unlockAudio();
+                this.touchGrenadeTriggered = true;
+            }, { passive: false });
+        }
+    }
+
+    update(player, nearestTarget) {
+        this.pausePressed = false;
+        this.confirmPressed = false;
+        this.grenadePressed = false;
+        this.mutePressed = false;
+        this.moveDir = { x: 0, y: 0 };
+        this.aimDir = { x: 0, y: 0, isFire: false, angle: null };
+
+        // 1. Keyboard Movement
+        if (this.keys['KeyW']) this.moveDir.y -= 1;
+        if (this.keys['KeyS']) this.moveDir.y += 1;
+        if (this.keys['KeyA']) this.moveDir.x -= 1;
+        if (this.keys['KeyD']) this.moveDir.x += 1;
+
+        // 2. Touch Left Stick Movement
+        if (Math.hypot(this.touchMove.x, this.touchMove.y) > 0.12) {
+            this.moveDir.x = this.touchMove.x;
+            this.moveDir.y = this.touchMove.y;
+        }
+
+        const moveLen = Math.hypot(this.moveDir.x, this.moveDir.y);
+        if (moveLen > 1) {
+            this.moveDir.x /= moveLen;
+            this.moveDir.y /= moveLen;
+        }
+
+        // 3. Keyboard Arrow Aiming
+        let kbAimX = 0, kbAimY = 0;
+        if (this.keys['ArrowUp']) kbAimY -= 1;
+        if (this.keys['ArrowDown']) kbAimY += 1;
+        if (this.keys['ArrowLeft']) kbAimX -= 1;
+        if (this.keys['ArrowRight']) kbAimX += 1;
+        if (Math.hypot(kbAimX, kbAimY) > 0.1) {
+            this.usingMouse = false;
+            this.aimDir.x = kbAimX;
+            this.aimDir.y = kbAimY;
+            this.aimDir.isFire = true;
+        }
+
+        // 4. Touch Right Stick Aiming (with optional Mobile Aim Assist)
+        if (this.touchAim.active) {
+            this.usingMouse = false;
+            let ax = this.touchAim.x;
+            let ay = this.touchAim.y;
+            if (StorageManager.data.settings.aimAssist && player && nearestTarget) {
+                const stickAngle = Math.atan2(ay, ax);
+                const targetAngle = Math.atan2(nearestTarget.y - player.y, nearestTarget.x - player.x);
+                let diff = Math.atan2(Math.sin(targetAngle - stickAngle), Math.cos(targetAngle - stickAngle));
+                if (Math.abs(diff) < 0.35) { // ~20 deg magnetic cone
+                    ax = Math.cos(targetAngle);
+                    ay = Math.sin(targetAngle);
+                }
+            }
+            this.aimDir.x = ax;
+            this.aimDir.y = ay;
+            this.aimDir.isFire = true;
+        }
+
+        // 5. Dynamic Gamepad Polling
+        const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+        let gp = null;
+        for (let i = 0; i < gamepads.length; i++) {
+            if (gamepads[i] && gamepads[i].connected) { gp = gamepads[i]; break; }
+        }
+        if (gp) {
+            const dz = (v) => Math.abs(v) > 0.2 ? v : 0;
+            const gpMX = dz(gp.axes[0]), gpMY = dz(gp.axes[1]);
+            if (Math.hypot(gpMX, gpMY) > 0.2) {
+                this.moveDir.x = gpMX;
+                this.moveDir.y = gpMY;
+            }
+            const gpAX = dz(gp.axes[2]), gpAY = dz(gp.axes[3]);
+            const rt = gp.buttons[7] ? gp.buttons[7].value > 0.1 : false;
+            if (Math.hypot(gpAX, gpAY) > 0.3) {
+                this.usingMouse = false;
+                this.aimDir.x = gpAX;
+                this.aimDir.y = gpAY;
+                this.aimDir.isFire = true;
+            } else if (rt) {
+                this.usingMouse = false;
+                this.aimDir.isFire = true;
+            }
+            if ((gp.buttons[4] && gp.buttons[4].pressed) || (gp.buttons[6] && gp.buttons[6].value > 0.3)) {
+                this.grenadePressed = true;
+            }
+            if (gp.buttons[9] && gp.buttons[9].pressed) this.pausePressed = true;
+            if (gp.buttons[0] && gp.buttons[0].pressed) this.confirmPressed = true;
+        }
+
+        // 6. Mouse Aiming & Firing
+        if (this.usingMouse && player && !this.isTouchDevice) {
+            const dx = this.mousePos.x - player.x;
+            const dy = this.mousePos.y - player.y;
+            this.aimDir.angle = Math.atan2(dy, dx);
+            this.aimDir.x = Math.cos(this.aimDir.angle);
+            this.aimDir.y = Math.sin(this.aimDir.angle);
+            if (this.mouseDown) this.aimDir.isFire = true;
+        }
+
+        if (this.isKeyJustPressed('Escape')) this.pausePressed = true;
+        if (this.isKeyJustPressed('Enter')) this.confirmPressed = true;
+        if (this.isKeyJustPressed('KeyG') || this.isKeyJustPressed('Space') || this.touchGrenadeTriggered) {
+            this.grenadePressed = true;
+            this.touchGrenadeTriggered = false;
+        }
+        if (this.isKeyJustPressed('KeyM')) this.mutePressed = true;
+    }
+
+    isKeyJustPressed(code) {
+        if (this.keys[code]) {
+            this.keys[code] = false;
+            return true;
+        }
+        return false;
+    }
+}
+
+
+/* ==========================================================================
+   4. GAME ENGINE & FULL IMPLEMENTATION (Sections 1 - 5)
+   ========================================================================== */
+class Game {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.width = this.canvas.width;
+        this.height = this.canvas.height;
+
+        // Pre-allocated offscreen lighting canvas
+        this.darkCanvas = document.createElement('canvas');
+        this.darkCanvas.width = this.width;
+        this.darkCanvas.height = this.height;
+        this.dCtx = this.darkCanvas.getContext('2d');
+
+        this.input = new InputManager(this.canvas);
+        this.state = 'TITLE';
+
+        // Run stats
+        this.score = 0;
+        this.kills = 0;
+        this.meleeKills = 0;
+        this.shotsFired = 0;
+        this.shotsHit = 0;
+        this.bossesDefeated = 0;
+        this.scrapEarned = 0;
+        this.revivedThisRun = false;
+        this.doubleScrapClaimed = false;
+        this.pendingSupplyDrop = false;
+
+        this.ammo = 30;
+        this.weaponType = 'PISTOL';
+        this.specialAmmo = 0;
+        this.grenades = 1;
+        this.arena = 1;
+        this.timer = 60;
+        this.lastTime = 0;
+
+        // Section 1: dt-based cooldown accumulators
+        this.shotTimer = 999;
+        this.meleeTimer = 999;
+        this.spawnTimer = 0;
+        this.bossWarningTimer = 0;
+        this.screenShake = 0;
+        this.lowAmmoPulseTimer = 0;
+
+        // Entities
+        this.player = null;
+        this.zombies = [];
+        this.boss = null;
+        this.bullets = [];
+        this.grenadeObjs = [];
+        this.explosions = [];
+        this.acidProjectiles = [];
+        this.acidPuddles = [];
+        this.drops = [];
+        this.fixedCrates = [];
+        this.walls = [];
+        this.hazards = [];
+        this.bounds = { minX: 12, maxX: 948, minY: 12, maxY: 528 };
+        this.particles = [];
+        this.floatingTexts = [];
+        this.shockwaves = [];
+
+        this.animTimer = 0;
+        this.currentFrame = 0;
+        this.hudCache = {}; // Section 1: HUD DOM cache
+
+        this.loadAssets();
+        this.initDOM();
+        this.refreshTitleUI();
+    }
+
+    loadAssets() {
+        const makeImg = (src) => {
+            const img = new Image();
+            img.loaded = false;
+            img.onload = () => { img.loaded = true; };
+            img.src = src;
+            return img;
+        };
+
+        this.playerSheet = makeImg('survivor_walk_4f_8dir_sheet.png');
+        this.zombieSheet = makeImg('1st_zombie_chase_4f_8dir_sheet.png');
+        this.runnerSheet = makeImg('runner_sprint_sheet.png');
+        this.spitterSheet = makeImg('spitter_full_sheet.png');
+        this.tankSheet = makeImg('tank_walk_sheet_8x4.png');
+        this.acidProj1 = makeImg('acid_projectile_f1.png');
+        this.acidProj2 = makeImg('acid_projectile_f2.png');
+        this.acidPuddleImg = makeImg('acid_puddle.png');
+
+        this.arenaBgs = {
+            1: makeImg('arena01.webp'),
+            2: makeImg('arena02.webp'),
+            3: makeImg('arena03.webp'),
+            4: makeImg('arena04.webp'),
+            5: makeImg('arena05.webp')
+        };
+    }
+
+    initDOM() {
+        this.hud = document.getElementById('hud');
+        this.hudHearts = document.getElementById('hud-hearts');
+        this.hudWeapon = document.getElementById('hud-weapon');
+        this.hudAmmo = document.getElementById('hud-ammo');
+        this.hudGrenades = document.getElementById('hud-grenades');
+        this.hudArena = document.getElementById('hud-arena');
+        this.hudTimer = document.getElementById('hud-timer');
+        this.hudBuff = document.getElementById('hud-buff');
+        this.hudScore = document.getElementById('hud-score');
+        this.hudKills = document.getElementById('hud-kills');
+        this.hudMuteBtn = document.getElementById('hud-mute-btn');
+
+        this.bossHud = document.getElementById('boss-hud');
+        this.bossNameEl = document.getElementById('boss-name');
+        this.bossHpFill = document.getElementById('boss-hp-fill');
+        this.bossWarningEl = document.getElementById('boss-warning');
+        this.bossWarningText = document.getElementById('boss-warning-text');
+
+        this.screens = {
+            TITLE: document.getElementById('screen-title'),
+            SHOP: document.getElementById('screen-shop'),
+            SETTINGS: document.getElementById('screen-settings'),
+            PAUSED: document.getElementById('screen-pause'),
+            CLEARED: document.getElementById('screen-cleared'),
+            GAMEOVER: document.getElementById('screen-gameover'),
+            VICTORY: document.getElementById('screen-victory')
+        };
+
+        // Title & Navigation Buttons
+        document.getElementById('start-btn').addEventListener('click', () => {
+            sound.unlockAudio();
+            this.resetGame();
+            this.setState('PLAYING');
+        });
+        document.getElementById('open-shop-btn').addEventListener('click', () => {
+            sound.unlockAudio();
+            this.renderShopUI();
+            this.setState('SHOP');
+        });
+        document.getElementById('close-shop-btn').addEventListener('click', () => {
+            this.refreshTitleUI();
+            this.setState('TITLE');
+        });
+        document.getElementById('open-settings-btn').addEventListener('click', () => {
+            sound.unlockAudio();
+            this.syncSettingsUI();
+            this.setState('SETTINGS');
+        });
+        document.getElementById('close-settings-btn').addEventListener('click', () => {
+            StorageManager.save();
+            this.setState('TITLE');
+        });
+
+        // Mute Button
+        this.hudMuteBtn.addEventListener('click', () => {
+            this.toggleMute();
+        });
+
+        // Pause Buttons
+        document.getElementById('resume-btn').addEventListener('click', () => this.setState('PLAYING'));
+        document.getElementById('quit-title-btn').addEventListener('click', () => {
+            this.refreshTitleUI();
+            this.setState('TITLE');
+        });
+
+        // Arena Cleared Buttons
+        document.getElementById('next-arena-btn').addEventListener('click', () => {
+            AdBridge.showInterstitial(() => {
+                if (this.arena < 5) {
+                    this.loadArena(this.arena + 1);
+                    this.setState('PLAYING');
+                } else {
+                    this.finalizeRun(true);
+                }
+            });
+        });
+
+        // Rewarded Ad #2: Supply Drop (Title & Cleared)
+        document.getElementById('title-supply-btn').addEventListener('click', (e) => {
+            sound.unlockAudio();
+            AdBridge.showRewarded('supply_drop_title', () => {
+                this.pendingSupplyDrop = true;
+                e.target.innerText = '✓ SUPPLY DROP READY!';
+                e.target.disabled = true;
+            });
+        });
+        document.getElementById('cleared-supply-btn').addEventListener('click', (e) => {
+            sound.unlockAudio();
+            AdBridge.showRewarded('supply_drop_cleared', () => {
+                this.weaponType = 'SHOTGUN';
+                this.specialAmmo = 10;
+                this.grenades = Math.min(this.getMaxGrenades(), this.grenades + 1);
+                e.target.innerText = '✓ SUPPLY DROP EQUIPPED!';
+                e.target.disabled = true;
+            });
+        });
+
+        // Rewarded Ad #1: Second Wind Revive
+        document.getElementById('revive-btn').addEventListener('click', () => {
+            sound.unlockAudio();
+            AdBridge.showRewarded('second_wind', () => {
+                this.revivedThisRun = true;
+                this.player.hp = this.player.maxHp;
+                this.player.invulnTimer = 3.0;
+                this.ammo = Math.max(this.ammo, 30 + StorageManager.data.upgrades.ammo * 5);
+                this.zombies = [];
+                this.acidProjectiles = [];
+                this.setState('PLAYING');
+                this.addFloatingText('SECOND WIND!', this.player.x, this.player.y - 25, '#f1c40f');
+            });
+        });
+
+        // 2x Scrap Earned Buttons
+        const handleDoubleScrap = (btnId, spanId) => {
+            document.getElementById(btnId).addEventListener('click', (e) => {
+                sound.unlockAudio();
+                if (this.doubleScrapClaimed) return;
+                this.doubleScrapClaimed = true;
+                AdBridge.showRewarded('double_scrap', () => {
+                    StorageManager.data.scrap += this.scrapEarned;
+                    this.scrapEarned *= 2;
+                    StorageManager.save();
+                    document.getElementById(spanId).innerText = this.scrapEarned;
+                    e.target.innerText = '✓ 2X SCRAP CLAIMED!';
+                    e.target.disabled = true;
+                });
+            });
+        };
+        handleDoubleScrap('go-double-scrap-btn', 'go-scrap');
+        handleDoubleScrap('vic-double-scrap-btn', 'vic-scrap');
+
+        // Restart & Share Buttons
+        document.getElementById('restart-go-btn').addEventListener('click', () => {
+            this.resetGame();
+            this.setState('PLAYING');
+        });
+        document.getElementById('restart-vic-btn').addEventListener('click', () => {
+            this.resetGame();
+            this.setState('PLAYING');
+        });
+
+        const shareHandler = () => {
+            const text = `🧟 I survived to Arena ${this.arena}/5 in IKARI ZOMBIES with ${this.score} pts and ${this.kills} kills! Can you beat my score?`;
+            if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+            alert('Score copied to clipboard:\n' + text);
+        };
+        document.getElementById('share-go-btn').addEventListener('click', shareHandler);
+        document.getElementById('share-vic-btn').addEventListener('click', shareHandler);
+
+        // Bind Settings Controls (Title & Pause synced)
+        const bindSlider = (id, pauseId, valId, pauseValId, key) => {
+            const el1 = document.getElementById(id);
+            const el2 = pauseId ? document.getElementById(pauseId) : null;
+            const update = (val) => {
+                const num = parseInt(val, 10);
+                StorageManager.data.settings[key] = num / 100;
+                if (el1) el1.value = num;
+                if (el2) el2.value = num;
+                if (valId) document.getElementById(valId).innerText = `${num}%`;
+                if (pauseValId) document.getElementById(pauseValId).innerText = `${num}%`;
+                sound.applyVolumes();
+                StorageManager.save();
+            };
+            if (el1) el1.addEventListener('input', (e) => update(e.target.value));
+            if (el2) el2.addEventListener('input', (e) => update(e.target.value));
+        };
+        bindSlider('opt-master', 'pause-opt-master', 'val-master', 'pause-val-master', 'masterVol');
+        bindSlider('opt-sfx', null, 'val-sfx', null, 'sfxVol');
+        bindSlider('opt-music', 'pause-opt-music', 'val-music', 'pause-val-music', 'musicVol');
+
+        const bindCheck = (id, pauseId, key) => {
+            const c1 = document.getElementById(id);
+            const c2 = document.getElementById(pauseId);
+            const update = (checked) => {
+                StorageManager.data.settings[key] = checked;
+                c1.checked = checked;
+                c2.checked = checked;
+                StorageManager.save();
+            };
+            c1.addEventListener('change', (e) => update(e.target.checked));
+            c2.addEventListener('change', (e) => update(e.target.checked));
+        };
+        bindCheck('opt-shake', 'pause-opt-shake', 'screenShake');
+        bindCheck('opt-aimassist', 'pause-opt-aimassist', 'aimAssist');
+    }
+
+    toggleMute() {
+        StorageManager.data.settings.muted = !StorageManager.data.settings.muted;
+        StorageManager.save();
+        sound.applyVolumes();
+        this.hudCache['mute'] = null;
+    }
+
+    syncSettingsUI() {
+        const s = StorageManager.data.settings;
+        const m = Math.round(s.masterVol * 100);
+        const x = Math.round(s.sfxVol * 100);
+        const mu = Math.round(s.musicVol * 100);
+        document.getElementById('opt-master').value = m;
+        document.getElementById('pause-opt-master').value = m;
+        document.getElementById('val-master').innerText = `${m}%`;
+        document.getElementById('pause-val-master').innerText = `${m}%`;
+
+        document.getElementById('opt-sfx').value = x;
+        document.getElementById('val-sfx').innerText = `${x}%`;
+
+        document.getElementById('opt-music').value = mu;
+        document.getElementById('pause-opt-music').value = mu;
+        document.getElementById('val-music').innerText = `${mu}%`;
+        document.getElementById('pause-val-music').innerText = `${mu}%`;
+
+        document.getElementById('opt-shake').checked = s.screenShake;
+        document.getElementById('pause-opt-shake').checked = s.screenShake;
+        document.getElementById('opt-aimassist').checked = s.aimAssist;
+        document.getElementById('pause-opt-aimassist').checked = s.aimAssist;
+    }
+
+    refreshTitleUI() {
+        document.getElementById('title-highscore').innerText = StorageManager.data.highScore;
+        document.getElementById('title-bestarena').innerText = StorageManager.data.bestArena;
+        document.getElementById('title-scrap').innerText = StorageManager.data.scrap;
+        const supBtn = document.getElementById('title-supply-btn');
+        supBtn.disabled = this.pendingSupplyDrop;
+        supBtn.innerText = this.pendingSupplyDrop ? '✓ SUPPLY DROP READY!' : '🎬 SUPPLY DROP (SHOTGUN +1 GREN)';
+    }
+
+    renderShopUI() {
+        document.getElementById('shop-scrap').innerText = StorageManager.data.scrap;
+        const grid = document.getElementById('shop-grid');
+        grid.innerHTML = '';
+
+        const items = [
+            { key: 'ammo', name: '+5 Starting Ammo', max: 5, baseCost: 50 },
+            { key: 'grenade', name: '+1 Max & Start Grenade', max: 2, baseCost: 100 },
+            { key: 'melee', name: '-15% Melee Cooldown', max: 3, baseCost: 75 },
+            { key: 'flashlight', name: '+15% Flashlight Range', max: 3, baseCost: 60 }
+        ];
+
+        items.forEach(item => {
+            const lvl = StorageManager.data.upgrades[item.key];
+            const cost = item.baseCost * (lvl + 1);
+            const maxed = lvl >= item.max;
+            const card = document.createElement('div');
+            card.className = 'panel-card';
+            card.innerHTML = `
+                <label>${item.name} <span>Lv ${lvl}/${item.max}</span></label>
+                <button class="menu-btn" ${maxed || StorageManager.data.scrap < cost ? 'disabled' : ''}>
+                    ${maxed ? 'MAXED' : `BUY (${cost} SCRAP)`}
+                </button>
+            `;
+            card.querySelector('button').addEventListener('click', () => {
+                if (!maxed && StorageManager.data.scrap >= cost) {
+                    StorageManager.data.scrap -= cost;
+                    StorageManager.data.upgrades[item.key]++;
+                    StorageManager.save();
+                    sound.playPickup();
+                    this.renderShopUI();
+                }
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    getMaxGrenades() {
+        return 3 + StorageManager.data.upgrades.grenade;
+    }
+
+    getMeleeCooldown() {
+        return 0.45 * Math.pow(0.85, StorageManager.data.upgrades.melee);
+    }
+
+    setState(newState) {
+        this.state = newState;
+        Object.values(this.screens).forEach(s => s.classList.add('hidden'));
+        this.hud.classList.add('hidden');
+        this.bossHud.classList.add('hidden');
+        this.bossWarningEl.classList.add('hidden');
+
+        if (this.screens[newState]) {
+            this.screens[newState].classList.remove('hidden');
+        }
+
+        if (newState === 'PLAYING') {
+            this.hud.classList.remove('hidden');
+            if (this.boss) this.bossHud.classList.remove('hidden');
+            if (this.bossWarningTimer > 0) this.bossWarningEl.classList.remove('hidden');
+            this.canvas.focus();
+        } else if (newState === 'PAUSED') {
+            this.syncSettingsUI();
+        } else if (newState === 'CLEARED') {
+            document.getElementById('cleared-text').innerText = `Arena ${this.arena} cleared! Prepare for Arena ${this.arena + 1}.`;
+            const cBtn = document.getElementById('cleared-supply-btn');
+            cBtn.disabled = false;
+            cBtn.innerText = '🎬 SUPPLY DROP (SHOTGUN +1 GREN)';
+        }
+    }
+
+    resetGame() {
+        const upg = StorageManager.data.upgrades;
+        this.score = 0;
+        this.kills = 0;
+        this.meleeKills = 0;
+        this.shotsFired = 0;
+        this.shotsHit = 0;
+        this.bossesDefeated = 0;
+        this.scrapEarned = 0;
+        this.revivedThisRun = false;
+        this.doubleScrapClaimed = false;
+
+        this.ammo = 30 + (upg.ammo * 5);
+        this.grenades = 1 + upg.grenade;
+        this.weaponType = 'PISTOL';
+        this.specialAmmo = 0;
+
+        if (this.pendingSupplyDrop) {
+            this.weaponType = 'SHOTGUN';
+            this.specialAmmo = 10;
+            this.grenades = Math.min(this.getMaxGrenades(), this.grenades + 1);
+            this.pendingSupplyDrop = false;
+        }
+
+        this.hudCache = {};
+        this.loadArena(1);
+    }
+
+    loadArena(arenaNum) {
+        this.arena = arenaNum;
+        if (arenaNum > StorageManager.data.bestArena) {
+            StorageManager.data.bestArena = arenaNum;
+            StorageManager.save();
+        }
+
+        this.timer = 60;
+        this.zombies = [];
+        this.boss = null;
+        this.bullets = [];
+        this.grenadeObjs = [];
+        this.explosions = [];
+        this.acidProjectiles = [];
+        this.acidPuddles = [];
+        this.drops = [];
+        this.fixedCrates = [];
+        this.particles = [];
+        this.floatingTexts = [];
+        this.shockwaves = [];
+        this.walls = [];
+        this.hazards = [];
+        this.bossWarningTimer = 0;
+        this.spawnTimer = 0;
+
+        this.player = {
+            x: this.width / 2,
+            y: this.height / 2,
+            radius: 12,
+            speed: 3.2,
+            angle: 0,
+            hp: 3, // Section 2: 3 Hearts / Armor Plates
+            maxHp: 3,
+            invulnTimer: 1.0,
+            shieldTimer: 0,
+            speedTimer: 0,
+            magnetTimer: 0
+        };
+
+        if (arenaNum === 1) {
+            this.bounds = { minX: 12, maxX: 948, minY: 12, maxY: 528 };
+            this.fixedCrates = [
+                { x: 480, y: 420, type: 'SHOTGUN', respawnTimer: 0 },
+                { x: 480, y: 120, type: 'SPEED', respawnTimer: 0 }
+            ];
+        } else if (arenaNum === 2) {
+            this.bounds = { minX: 12, maxX: 948, minY: 12, maxY: 528 };
+            this.walls = [
+                { x: 0, y: 0, w: 380, h: 135 },
+                { x: 580, y: 0, w: 380, h: 135 },
+                { x: 0, y: 420, w: 380, h: 120 },
+                { x: 580, y: 420, w: 380, h: 120 }
+            ];
+            this.fixedCrates = [
+                { x: 480, y: 200, type: 'RAILGUN', respawnTimer: 0 },
+                { x: 220, y: 270, type: 'MAGNET', respawnTimer: 0 },
+                { x: 740, y: 270, type: 'GRENADE', respawnTimer: 0 }
+            ];
+        } else if (arenaNum === 3) {
+            this.bounds = { minX: 140, maxX: 820, minY: 110, maxY: 440 };
+            this.hazards = [
+                { x: 140, y: 110, w: 180, h: 130 },
+                { x: 140, y: 310, w: 180, h: 130 },
+                { x: 640, y: 110, w: 180, h: 130 },
+                { x: 640, y: 310, w: 180, h: 130 }
+            ];
+            this.fixedCrates = [
+                { x: 480, y: 150, type: 'MACHINEGUN', respawnTimer: 0 },
+                { x: 370, y: 270, type: 'SHIELD', respawnTimer: 0 },
+                { x: 590, y: 270, type: 'GRENADE', respawnTimer: 0 }
+            ];
+        } else if (arenaNum === 4) {
+            this.bounds = { minX: 12, maxX: 948, minY: 140, maxY: 400 };
+            this.walls = [
+                { x: 0, y: 0, w: 960, h: 135 },
+                { x: 0, y: 405, w: 960, h: 135 }
+            ];
+            this.hazards = [
+                { x: 445, y: 235, w: 70, h: 70 }
+            ];
+            this.fixedCrates = [
+                { x: 160, y: 200, type: 'SHOTGUN', respawnTimer: 0 },
+                { x: 800, y: 340, type: 'RAILGUN', respawnTimer: 0 },
+                { x: 480, y: 175, type: 'SPEED', respawnTimer: 0 }
+            ];
+        } else if (arenaNum === 5) {
+            this.bounds = { minX: 85, maxX: 875, minY: 55, maxY: 485 };
+            this.hazards = [
+                { x: 125, y: 90, w: 710, h: 38 },
+                { x: 125, y: 412, w: 710, h: 38 }
+            ];
+            this.fixedCrates = [
+                { x: 480, y: 210, type: 'MACHINEGUN', respawnTimer: 0 },
+                { x: 200, y: 270, type: 'SHIELD', respawnTimer: 0 },
+                { x: 760, y: 270, type: 'GRENADE', respawnTimer: 0 },
+                { x: 480, y: 340, type: 'MAGNET', respawnTimer: 0 }
+            ];
+        }
+    }
+
+    start() {
+        requestAnimationFrame((time) => this.loop(time));
+    }
+
+    loop(timestamp) {
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1) || 0.016;
+        this.lastTime = timestamp;
+
+        const nearestTarget = this.findNearestTarget();
+        this.input.update(this.player, nearestTarget);
+
+        if (this.input.mutePressed) this.toggleMute();
+
+        sound.updateMusic(dt, this.state === 'PAUSED', this.ammo <= 5, this.state === 'PLAYING' || this.state === 'PAUSED');
+
+        switch (this.state) {
+            case 'TITLE':
+                if (this.input.confirmPressed) {
+                    this.resetGame();
+                    this.setState('PLAYING');
+                }
+                break;
+            case 'PLAYING':
+                if (this.input.pausePressed) {
+                    this.setState('PAUSED');
+                } else {
+                    this.update(dt);
+                }
+                break;
+            case 'PAUSED':
+                if (this.input.pausePressed) {
+                    this.setState('PLAYING');
+                }
+                break;
+            case 'CLEARED':
+                if (this.input.confirmPressed) {
+                    document.getElementById('next-arena-btn').click();
+                }
+                break;
+            case 'GAMEOVER':
+            case 'VICTORY':
+                if (this.input.confirmPressed) {
+                    this.resetGame();
+                    this.setState('PLAYING');
+                }
+                break;
+        }
+
+        this.render(dt);
+        requestAnimationFrame((t) => this.loop(t));
+    }
+
+    findNearestTarget() {
+        if (!this.player) return null;
+        let best = null;
+        let minDist = 320;
+        if (this.boss && this.boss.hp > 0) {
+            const d = Math.hypot(this.boss.x - this.player.x, this.boss.y - this.player.y);
+            if (d < minDist) { minDist = d; best = this.boss; }
+        }
+        for (let z of this.zombies) {
+            const d = Math.hypot(z.x - this.player.x, z.y - this.player.y);
+            if (d < minDist) { minDist = d; best = z; }
+        }
+        return best;
+    }
+
+    damagePlayer(sourceX, sourceY) {
+        if (!this.player) return;
+        // Section 2: Immune during shield, i-frames, or Boss Warning Banner
+        if (this.player.shieldTimer > 0 || this.player.invulnTimer > 0 || this.bossWarningTimer > 0) {
+            return;
+        }
+
+        this.player.hp -= 1;
+        this.player.invulnTimer = 1.0; // 1.0s invulnerability frames
+        sound.playPlayerHurt();
+        if (StorageManager.data.settings.screenShake) this.screenShake = 14;
+        this.createParticles(this.player.x, this.player.y, '#e74c3c', 14);
+
+        // Knockback away from threat
+        const angle = Math.atan2(this.player.y - sourceY, this.player.x - sourceX);
+        const kbX = this.player.x + Math.cos(angle) * 28;
+        const kbY = this.player.y + Math.sin(angle) * 28;
+        if (!this.checkWallCollision(kbX, this.player.y, this.player.radius)) {
+            this.player.x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, kbX));
+        }
+        if (!this.checkWallCollision(this.player.x, kbY, this.player.radius)) {
+            this.player.y = Math.max(this.bounds.minY, Math.min(this.bounds.maxY, kbY));
+        }
+
+        if (this.player.hp <= 0) {
+            this.finalizeRun(false);
+        } else {
+            this.addFloatingText('-1 HEART!', this.player.x, this.player.y - 22, '#ff4757');
+        }
+    }
+
+    finalizeRun(isVictory) {
+        const isNewRecord = this.score > StorageManager.data.highScore;
+        if (isNewRecord) StorageManager.data.highScore = this.score;
+
+        this.scrapEarned = Math.max(10, Math.floor(this.score / 10) + (this.kills * 2) + (this.bossesDefeated * 25));
+        StorageManager.data.scrap += this.scrapEarned;
+        StorageManager.save();
+
+        const acc = this.shotsFired > 0 ? Math.round((this.shotsHit / this.shotsFired) * 100) : 0;
+
+        if (isVictory) {
+            document.getElementById('vic-new-record').classList.toggle('hidden', !isNewRecord);
+            document.getElementById('vic-score').innerText = this.score;
+            document.getElementById('vic-kills').innerText = this.kills;
+            document.getElementById('vic-melee').innerText = this.meleeKills;
+            document.getElementById('vic-acc').innerText = `${acc}%`;
+            document.getElementById('vic-bosses').innerText = this.bossesDefeated;
+            document.getElementById('vic-scrap').innerText = this.scrapEarned;
+            const dBtn = document.getElementById('vic-double-scrap-btn');
+            dBtn.disabled = false;
+            dBtn.innerText = '🎬 2X SCRAP EARNED';
+            this.setState('VICTORY');
+        } else {
+            document.getElementById('go-new-record').classList.toggle('hidden', !isNewRecord);
+            document.getElementById('go-score').innerText = this.score;
+            document.getElementById('go-arena').innerText = this.arena;
+            document.getElementById('go-kills').innerText = this.kills;
+            document.getElementById('go-melee').innerText = this.meleeKills;
+            document.getElementById('go-acc').innerText = `${acc}%`;
+            document.getElementById('go-bosses').innerText = this.bossesDefeated;
+            document.getElementById('go-scrap').innerText = this.scrapEarned;
+
+            const revBtn = document.getElementById('revive-btn');
+            revBtn.style.display = this.revivedThisRun ? 'none' : 'inline-block';
+            const dBtn = document.getElementById('go-double-scrap-btn');
+            dBtn.disabled = false;
+            dBtn.innerText = '🎬 2X SCRAP EARNED';
+            this.setState('GAMEOVER');
+        }
+    }
+
+    update(dt) {
+        const step = dt * 60; // Section 1: Frame-rate independent 60fps baseline step
+
+        // Update dt cooldowns & timers
+        this.shotTimer += dt;
+        this.meleeTimer += dt;
+        this.lowAmmoPulseTimer += dt * 5;
+        if (this.player.invulnTimer > 0) this.player.invulnTimer -= dt;
+        if (this.player.shieldTimer > 0) this.player.shieldTimer -= dt;
+        if (this.player.speedTimer > 0) this.player.speedTimer -= dt;
+        if (this.player.magnetTimer > 0) this.player.magnetTimer -= dt;
+
+        // Wave / Boss Transition Logic
+        if (!this.boss && this.bossWarningTimer <= 0) {
+            this.timer -= dt;
+            if (this.timer <= 0) {
+                this.timer = 0;
+                if (this.arena === 1 || this.arena === 3 || this.arena === 5) {
+                    this.zombies = [];
+                    this.bossWarningTimer = 2.5;
+                    const names = { 1: 'MUTANT RUNNER', 3: 'TOXIC SPITTER', 5: 'JUGGERNAUT TANK' };
+                    this.bossWarningText.innerText = `⚠️ ${names[this.arena]} APPROACHING ⚠️`;
+                    this.bossWarningEl.classList.remove('hidden');
+                    sound.playBossRoar();
+                } else if (this.arena < 5) {
+                    this.setState('CLEARED');
+                    return;
+                } else {
+                    this.finalizeRun(true);
+                    return;
+                }
+            }
+        } else if (this.bossWarningTimer > 0) {
+            this.bossWarningTimer -= dt;
+            if (this.bossWarningTimer <= 0) {
+                this.bossWarningEl.classList.add('hidden');
+                this.spawnBoss(this.arena);
+            }
+        }
+
+        const heartbeatSec = Math.max(0.22, 0.8 - (this.arena * 0.1));
+        sound.updateHeartbeat(dt, heartbeatSec);
+
+        // Player Movement (dt-normalized)
+        const speedMult = this.player.speedTimer > 0 ? 1.5 : 1.0;
+        const moveX = this.input.moveDir.x * this.player.speed * speedMult * step;
+        const moveY = this.input.moveDir.y * this.player.speed * speedMult * step;
+        const isMoving = Math.hypot(moveX, moveY) > 0.05;
+
+        if (isMoving) {
+            this.animTimer += dt * 10;
+            this.currentFrame = Math.floor(this.animTimer) % 4;
+            if (this.player.speedTimer > 0 && Math.random() < 0.4) {
+                this.createParticles(this.player.x, this.player.y, '#00f0ff', 1);
+            }
+        } else {
+            this.animTimer = 0;
+            this.currentFrame = 0;
+        }
+
+        const nextX = this.player.x + moveX;
+        if (!this.checkWallCollision(nextX, this.player.y, this.player.radius)) this.player.x = nextX;
+        const nextY = this.player.y + moveY;
+        if (!this.checkWallCollision(this.player.x, nextY, this.player.radius)) this.player.y = nextY;
+
+        this.player.x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, this.player.x));
+        this.player.y = Math.max(this.bounds.minY, Math.min(this.bounds.maxY, this.player.y));
+
+        // Environmental Hazard Check (ignored during bossWarningTimer, shield, or i-frames)
+        for (let h of this.hazards) {
+            if (this.circleBoxOverlap(this.player.x, this.player.y, this.player.radius, h)) {
+                this.damagePlayer(h.x + h.w / 2, h.y + h.h / 2);
+                if (this.state !== 'PLAYING') return;
+            }
+        }
+
+        // Acid Puddles Check
+        for (let i = this.acidPuddles.length - 1; i >= 0; i--) {
+            const ap = this.acidPuddles[i];
+            ap.life -= dt;
+            if (ap.life <= 0) {
+                this.acidPuddles.splice(i, 1);
+                continue;
+            }
+            if (Math.hypot(this.player.x - ap.x, this.player.y - ap.y) < this.player.radius + ap.radius) {
+                this.damagePlayer(ap.x, ap.y);
+                if (this.state !== 'PLAYING') return;
+            }
+        }
+
+        // Aiming & Firing / Melee / Empty Click
+        if (this.input.aimDir.angle !== null) {
+            this.player.angle = this.input.aimDir.angle;
+        } else if (Math.hypot(this.input.aimDir.x, this.input.aimDir.y) > 0.1) {
+            this.player.angle = Math.atan2(this.input.aimDir.y, this.input.aimDir.x);
+        } else if (isMoving) {
+            this.player.angle = Math.atan2(moveY, moveX);
+        }
+
+        if (this.input.aimDir.isFire) {
+            const fireCooldown = this.weaponType === 'MACHINEGUN' ? 0.06 : (this.weaponType === 'SHOTGUN' ? 0.35 : 0.15);
+            if (this.shotTimer >= fireCooldown) {
+                this.shotTimer = 0;
+                this.handleFireAction();
+            }
+        }
+
+        // Grenade Throw
+        if (this.input.grenadePressed && this.grenades > 0) {
+            this.throwGrenade();
+        }
+
+        // Fixed Crates Pickup (with 15s respawn timer)
+        for (let c of this.fixedCrates) {
+            if (c.respawnTimer > 0) {
+                c.respawnTimer -= dt;
+                continue;
+            }
+            if (Math.hypot(this.player.x - c.x, this.player.y - c.y) < this.player.radius + 16) {
+                c.respawnTimer = 15;
+                sound.playPickup();
+                if (c.type === 'SHOTGUN') {
+                    this.weaponType = 'SHOTGUN';
+                    this.specialAmmo = 10;
+                    this.addFloatingText('SHOTGUN (10)', c.x, c.y, '#2ecc71');
+                } else if (c.type === 'RAILGUN') {
+                    this.weaponType = 'RAILGUN';
+                    this.specialAmmo = 8;
+                    this.addFloatingText('RAILGUN (8)', c.x, c.y, '#00f0ff');
+                } else if (c.type === 'MACHINEGUN') {
+                    this.weaponType = 'MACHINEGUN';
+                    this.specialAmmo = 30;
+                    this.addFloatingText('MACHINEGUN (30)', c.x, c.y, '#f39c12');
+                } else if (c.type === 'GRENADE') {
+                    this.grenades = Math.min(this.getMaxGrenades(), this.grenades + 1);
+                    this.addFloatingText('+1 GRENADE', c.x, c.y, '#e67e22');
+                } else if (c.type === 'SHIELD') {
+                    this.player.shieldTimer = 6.0;
+                    this.addFloatingText('SHIELD (6s)', c.x, c.y, '#f1c40f');
+                } else if (c.type === 'SPEED') {
+                    this.player.speedTimer = 6.0;
+                    this.addFloatingText('SPEED BOOST (6s)', c.x, c.y, '#00f0ff');
+                } else if (c.type === 'MAGNET') {
+                    this.player.magnetTimer = 6.0;
+                    this.addFloatingText('AMMO MAGNET (6s)', c.x, c.y, '#9b59b6');
+                }
+            }
+        }
+
+        // Wave Enemy Spawning (Section 2: Minion Runners in Arena 2, Minion Spitters in Arena 4)
+        if (!this.boss && this.bossWarningTimer <= 0) {
+            this.spawnTimer += dt;
+            let spawnInterval = Math.max(0.45, 1.9 - (this.arena * 0.28));
+            if (this.spawnTimer >= spawnInterval) {
+                this.spawnTimer = 0;
+                this.spawnZombie();
+            }
+        }
+
+        // Update Zombies (dt-normalized)
+        for (let i = this.zombies.length - 1; i >= 0; i--) {
+            const z = this.zombies[i];
+            const angle = Math.atan2(this.player.y - z.y, this.player.x - z.x);
+            z.angle = angle;
+            z.animTimer += dt * (z.type === 'RUNNER_MINION' ? 14 : 8);
+
+            // Minion Spitter ranged shot
+            if (z.type === 'SPITTER_MINION') {
+                z.spitCooldown -= dt;
+                const dist = Math.hypot(this.player.x - z.x, this.player.y - z.y);
+                if (dist < 280 && z.spitCooldown <= 0) {
+                    z.spitCooldown = 3.5;
+                    this.acidProjectiles.push({
+                        x: z.x, y: z.y,
+                        startX: z.x, startY: z.y,
+                        targetX: this.player.x, targetY: this.player.y,
+                        progress: 0, duration: 0.9, isMinion: true
+                    });
+                }
+            }
+
+            const moveDist = z.speed * step;
+            const zNextX = z.x + Math.cos(angle) * moveDist;
+            const zNextY = z.y + Math.sin(angle) * moveDist;
+            if (!this.checkWallCollision(zNextX, z.y, z.radius)) z.x = zNextX;
+            if (!this.checkWallCollision(z.x, zNextY, z.radius)) z.y = zNextY;
+
+            if (z.hitFlash > 0) z.hitFlash -= dt;
+
+            if (Math.hypot(this.player.x - z.x, this.player.y - z.y) < this.player.radius + z.radius) {
+                this.damagePlayer(z.x, z.y);
+                if (this.state !== 'PLAYING') return;
+            }
+        }
+
+        // Update Boss
+        if (this.boss) {
+            this.updateBoss(dt, step);
+            if (this.state !== 'PLAYING') return;
+        }
+
+        // Update Acid Projectiles
+        for (let i = this.acidProjectiles.length - 1; i >= 0; i--) {
+            const ap = this.acidProjectiles[i];
+            ap.progress += dt / ap.duration;
+            if (ap.progress >= 1) {
+                this.acidPuddles.push({
+                    x: ap.targetX,
+                    y: ap.targetY,
+                    radius: ap.isMinion ? 18 : 28,
+                    life: ap.isMinion ? 4.0 : 7.0
+                });
+                this.createParticles(ap.targetX, ap.targetY, '#9b59b6', 8);
+                this.acidProjectiles.splice(i, 1);
+            } else {
+                ap.x = ap.startX + (ap.targetX - ap.startX) * ap.progress;
+                ap.y = ap.startY + (ap.targetY - ap.startY) * ap.progress;
+            }
+        }
+
+        // Update Bullets (Section 1: dt-normalized velocity + segment-to-circle anti-tunneling)
+        for (let i = this.bullets.length - 1; i >= 0; i--) {
+            const b = this.bullets[i];
+            b.prevX = b.x;
+            b.prevY = b.y;
+            b.x += b.vx * step;
+            b.y += b.vy * step;
+            b.life -= dt;
+
+            let hitWall = false;
+            for (let w of this.walls) {
+                if (this.circleBoxOverlap(b.x, b.y, 3, w)) { hitWall = true; break; }
+            }
+
+            if (hitWall || b.life <= 0 || b.x < 0 || b.x > this.width || b.y < 0 || b.y > this.height) {
+                this.createParticles(b.x, b.y, b.isRailgun ? '#00f0ff' : '#bdc3c7', 3);
+                this.bullets.splice(i, 1);
+                continue;
+            }
+
+            let bulletConsumed = false;
+
+            // Bullet vs Boss (Segment-to-circle)
+            if (this.boss && this.boss.hp > 0 && !b.hitIds.has('BOSS')) {
+                if (this.segmentCircleOverlap(b.prevX, b.prevY, b.x, b.y, this.boss.x, this.boss.y, this.boss.radius + 4)) {
+                    b.hitIds.add('BOSS');
+                    this.shotsHit++;
+                    this.damageBoss(b.damage, b.x, b.y, b.isRailgun);
+                    if (!b.isRailgun || b.pierce <= 0) {
+                        this.bullets.splice(i, 1);
+                        bulletConsumed = true;
+                    } else {
+                        b.pierce--;
+                    }
+                }
+            }
+            if (bulletConsumed) continue;
+
+            // Bullet vs Zombies (Segment-to-circle)
+            for (let j = this.zombies.length - 1; j >= 0; j--) {
+                const z = this.zombies[j];
+                if (b.hitIds.has(z)) continue;
+                if (this.segmentCircleOverlap(b.prevX, b.prevY, b.x, b.y, z.x, z.y, z.radius + 4)) {
+                    b.hitIds.add(z);
+                    this.shotsHit++;
+                    z.hp -= b.damage;
+                    z.hitFlash = 0.1;
+                    this.createParticles(b.x, b.y, b.isRailgun ? '#00f0ff' : '#e74c3c', 5);
+
+                    if (z.hp <= 0) {
+                        this.killZombie(j, false);
+                    }
+
+                    if (!b.isRailgun || b.pierce <= 0) {
+                        this.bullets.splice(i, 1);
+                        bulletConsumed = true;
+                        break;
+                    } else {
+                        b.pierce--;
+                    }
+                }
+            }
+        }
+
+        // Update Grenades
+        for (let i = this.grenadeObjs.length - 1; i >= 0; i--) {
+            const g = this.grenadeObjs[i];
+            g.fuse -= dt;
+            if (g.travel > 0) {
+                const move = Math.min(g.travel, g.speed * step);
+                const nx = g.x + Math.cos(g.angle) * move;
+                const ny = g.y + Math.sin(g.angle) * move;
+                if (!this.checkWallCollision(nx, ny, 6)) {
+                    g.x = nx; g.y = ny;
+                }
+                g.travel -= move;
+            }
+            if (g.fuse <= 0) {
+                this.triggerExplosion(g.x, g.y, 105, 3);
+                this.grenadeObjs.splice(i, 1);
+            }
+        }
+
+        // Section 1: Single-Hit Explosions using hitEntities Set
+        for (let i = this.explosions.length - 1; i >= 0; i--) {
+            const ex = this.explosions[i];
+            ex.alpha -= dt * 2.5;
+            if (ex.alpha <= 0) {
+                this.explosions.splice(i, 1);
+                continue;
+            }
+
+            if (this.boss && this.boss.hp > 0 && !ex.hitEntities.has('BOSS')) {
+                if (Math.hypot(this.boss.x - ex.x, this.boss.y - ex.y) <= ex.radius + this.boss.radius) {
+                    ex.hitEntities.add('BOSS');
+                    this.damageBoss(ex.damage * 0.33, this.boss.x, this.boss.y, false);
+                }
+            }
+
+            for (let j = this.zombies.length - 1; j >= 0; j--) {
+                const z = this.zombies[j];
+                if (!ex.hitEntities.has(z) && Math.hypot(z.x - ex.x, z.y - ex.y) <= ex.radius + z.radius) {
+                    ex.hitEntities.add(z);
+                    z.hp -= ex.damage;
+                    z.hitFlash = 0.15;
+                    if (z.hp <= 0) this.killZombie(j, false);
+                }
+            }
+        }
+
+        // Update Drops (with Magnet pull & expiration)
+        for (let i = this.drops.length - 1; i >= 0; i--) {
+            const d = this.drops[i];
+            d.life -= dt;
+            if (d.life <= 0) {
+                this.drops.splice(i, 1);
+                continue;
+            }
+            if (this.player.magnetTimer > 0) {
+                const ang = Math.atan2(this.player.y - d.y, this.player.x - d.x);
+                d.x += Math.cos(ang) * 4.5 * step;
+                d.y += Math.sin(ang) * 4.5 * step;
+            }
+            if (Math.hypot(this.player.x - d.x, this.player.y - d.y) < this.player.radius + 12) {
+                this.ammo += d.amount;
+                sound.playPickup();
+                this.addFloatingText(`+${d.amount} AMMO`, d.x, d.y, '#f1c40f');
+                this.drops.splice(i, 1);
+            }
+        }
+
+        // Particles, Floating Texts & Shockwaves (dt-normalized)
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx * step;
+            p.y += p.vy * step;
+            p.alpha -= dt * 2;
+            if (p.alpha <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+            const ft = this.floatingTexts[i];
+            ft.y -= 18 * dt;
+            ft.alpha -= dt;
+            if (ft.alpha <= 0) this.floatingTexts.splice(i, 1);
+        }
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.radius += 260 * dt;
+            sw.alpha -= dt * 1.8;
+            if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
+        }
+
+        if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt * 35);
+
+        this.updateHUD();
+    }
+
+    handleFireAction() {
+        const hasSpecial = this.weaponType !== 'PISTOL' && this.specialAmmo > 0;
+        if (!hasSpecial && this.ammo <= 0) {
+            // Section 2: Play empty click when melee is on cooldown, otherwise perform melee shove
+            if (this.meleeTimer >= this.getMeleeCooldown()) {
+                this.meleeTimer = 0;
+                this.performMeleeStrike();
+            } else {
+                sound.playEmptyClick();
+            }
+            return;
+        }
+
+        const dir = (Math.round(this.player.angle / (Math.PI / 4)) + 2 + 8) % 8;
+        const fireAngle = dir * (Math.PI / 4) - (Math.PI / 2);
+        const forwardX = Math.cos(fireAngle);
+        const forwardY = Math.sin(fireAngle);
+        const rightX = -forwardY;
+        const rightY = forwardX;
+        const startX = this.player.x + (forwardX * 18) + (rightX * 8);
+        const startY = this.player.y + (forwardY * 18) + (rightY * 8);
+
+        if (hasSpecial) {
+            this.specialAmmo--;
+            sound.playGunshot(this.weaponType);
+
+            if (this.weaponType === 'SHOTGUN') {
+                for (let p = -2; p <= 2; p++) {
+                    const spreadAngle = this.player.angle + (p * 0.11);
+                    this.shotsFired++;
+                    this.bullets.push({
+                        x: startX, y: startY, prevX: startX, prevY: startY,
+                        vx: Math.cos(spreadAngle) * 13, vy: Math.sin(spreadAngle) * 13,
+                        life: 0.45, damage: 1.2, isRailgun: false, pierce: 0, hitIds: new Set()
+                    });
+                }
+            } else if (this.weaponType === 'RAILGUN') {
+                this.shotsFired++;
+                this.bullets.push({
+                    x: startX, y: startY, prevX: startX, prevY: startY,
+                    vx: Math.cos(this.player.angle) * 22, vy: Math.sin(this.player.angle) * 22,
+                    life: 1.0, damage: 3.5, isRailgun: true, pierce: 3, hitIds: new Set()
+                });
+            } else if (this.weaponType === 'MACHINEGUN') {
+                const jitter = (Math.random() - 0.5) * 0.14;
+                const ang = this.player.angle + jitter;
+                this.shotsFired++;
+                this.bullets.push({
+                    x: startX, y: startY, prevX: startX, prevY: startY,
+                    vx: Math.cos(ang) * 14, vy: Math.sin(ang) * 14,
+                    life: 1.2, damage: 1.0, isRailgun: false, pierce: 0, hitIds: new Set()
+                });
+            }
+
+            if (this.specialAmmo <= 0) {
+                this.weaponType = 'PISTOL';
+                this.addFloatingText('OUT OF SPECIAL AMMO', this.player.x, this.player.y - 20, '#bdc3c7');
+            }
+        } else {
+            this.ammo--;
+            this.shotsFired++;
+            sound.playGunshot('PISTOL');
+            this.bullets.push({
+                x: startX, y: startY, prevX: startX, prevY: startY,
+                vx: Math.cos(this.player.angle) * 12, vy: Math.sin(this.player.angle) * 12,
+                life: 1.5, damage: 1.0, isRailgun: false, pierce: 0, hitIds: new Set()
+            });
+        }
+    }
+
+    performMeleeStrike() {
+        sound.playMeleeSwing();
+        const reach = 48;
+        const hitX = this.player.x + Math.cos(this.player.angle) * 26;
+        const hitY = this.player.y + Math.sin(this.player.angle) * 26;
+        this.createParticles(hitX, hitY, '#ffffff', 6);
+
+        for (let i = this.zombies.length - 1; i >= 0; i--) {
+            const z = this.zombies[i];
+            if (Math.hypot(z.x - hitX, z.y - hitY) <= reach) {
+                z.hp -= 1.5;
+                z.hitFlash = 0.12;
+                const pushAng = Math.atan2(z.y - this.player.y, z.x - this.player.x);
+                const px = z.x + Math.cos(pushAng) * 32;
+                const py = z.y + Math.sin(pushAng) * 32;
+                if (!this.checkWallCollision(px, py, z.radius)) { z.x = px; z.y = py; }
+                if (z.hp <= 0) this.killZombie(i, true);
+            }
+        }
+
+        if (this.boss && this.boss.hp > 0) {
+            if (Math.hypot(this.boss.x - hitX, this.boss.y - hitY) <= reach + this.boss.radius) {
+                this.damageBoss(1.0, this.boss.x, this.boss.y, false);
+            }
+        }
+    }
+
+    throwGrenade() {
+        this.grenades--;
+        sound.playMeleeSwing();
+        this.grenadeObjs.push({
+            x: this.player.x,
+            y: this.player.y,
+            angle: this.player.angle,
+            speed: 6.5,
+            travel: 150,
+            fuse: 0.65
+        });
+    }
+
+    triggerExplosion(x, y, radius, damage) {
+        sound.playExplosion();
+        if (StorageManager.data.settings.screenShake) this.screenShake = 18;
+        this.createParticles(x, y, '#e67e22', 22);
+        this.createParticles(x, y, '#f1c40f', 14);
+        this.explosions.push({
+            x: x,
+            y: y,
+            radius: radius,
+            damage: damage,
+            alpha: 1.0,
+            hitEntities: new Set() // Section 1: Prevents multi-frame damage bug
+        });
+    }
+
+    killZombie(index, isMelee) {
+        const z = this.zombies[index];
+        this.kills++;
+        if (isMelee) this.meleeKills++;
+        this.addScore(isMelee ? 15 : 10);
+        sound.playGroan();
+        if (StorageManager.data.settings.screenShake) this.screenShake = 6;
+        this.spawnAmmoDrop(z.x, z.y);
+        this.createParticles(z.x, z.y, '#27ae60', 12);
+        this.zombies.splice(index, 1);
+    }
+
+    spawnZombie() {
+        let x, y;
+        if (this.arena === 3) {
+            x = 420 + Math.random() * 120;
+            y = Math.random() < 0.5 ? 115 : 435;
+        } else if (this.arena === 4) {
+            x = Math.random() < 0.5 ? 18 : 942;
+            y = 155 + Math.random() * 230;
+        } else if (this.arena === 5) {
+            x = Math.random() < 0.5 ? 92 : 868;
+            y = Math.random() < 0.5 ? 160 : 380;
+        } else {
+            if (Math.random() < 0.5) {
+                x = Math.random() < 0.5 ? -15 : this.width + 15;
+                y = Math.random() * this.height;
+            } else {
+                x = Math.random() * this.width;
+                y = Math.random() < 0.5 ? -15 : this.height + 15;
+            }
+        }
+
+        // Section 2: Enemy variety during 60s waves (Runner minions in Arena 2+, Spitter minions in Arena 4+)
+        let type = 'WALKER';
+        let speed = 1.0 + (this.arena * 0.22) + Math.random() * 0.35;
+        let hp = 2;
+        let radius = 14;
+
+        const roll = Math.random();
+        if (this.arena >= 2 && roll < 0.25) {
+            type = 'RUNNER_MINION';
+            speed = 2.1 + Math.random() * 0.3;
+            hp = 1;
+            radius = 12;
+        } else if (this.arena >= 4 && roll >= 0.25 && roll < 0.45) {
+            type = 'SPITTER_MINION';
+            speed = 0.95;
+            hp = 2;
+            radius = 14;
+        }
+
+        this.zombies.push({
+            x, y, radius, speed, hp, type,
+            hitFlash: 0, angle: 0, animTimer: Math.random() * 4,
+            spitCooldown: 2.0 + Math.random() * 1.5
+        });
+    }
+
+    spawnBoss(arenaNum) {
+        const spawnX = this.width / 2;
+        const spawnY = this.bounds.minY + 30;
+        if (Math.hypot(this.player.x - spawnX, this.player.y - spawnY) < 120) {
+            this.player.y = this.bounds.maxY - 60;
+        }
+
+        if (arenaNum === 1) {
+            this.boss = {
+                type: 'RUNNER', name: 'MUTANT RUNNER',
+                x: spawnX, y: spawnY, radius: 22,
+                hp: 45, maxHp: 45, speed: 2.2,
+                angle: 0, animTimer: 0, hitFlash: 0,
+                phaseTimer: 0, isFatigued: false, enraged: false
+            };
+        } else if (arenaNum === 3) {
+            this.boss = {
+                type: 'SPITTER', name: 'TOXIC SPITTER',
+                x: spawnX, y: spawnY, radius: 26,
+                hp: 75, maxHp: 75, speed: 1.35,
+                angle: 0, animTimer: 0, hitFlash: 0,
+                spitTimer: 1.8, enraged: false
+            };
+        } else if (arenaNum === 5) {
+            this.boss = {
+                type: 'TANK', name: 'JUGGERNAUT TANK',
+                x: spawnX, y: spawnY, radius: 32,
+                hp: 130, maxHp: 130, speed: 1.15,
+                angle: 0, animTimer: 0, hitFlash: 0,
+                slamTimer: 3.5, enraged: false
+            };
+        }
+        this.bossNameEl.innerText = this.boss.name;
+        this.bossHud.classList.remove('hidden');
+        this.updateBossBar();
+    }
+
+    updateBoss(dt, step) {
+        const b = this.boss;
+        const angle = Math.atan2(this.player.y - b.y, this.player.x - b.x);
+        b.angle = angle;
+        if (b.hitFlash > 0) b.hitFlash -= dt;
+
+        if (b.type === 'RUNNER') {
+            b.phaseTimer += dt;
+            if (!b.isFatigued && b.phaseTimer >= 1.5) {
+                b.isFatigued = true;
+                b.phaseTimer = 0;
+            } else if (b.isFatigued && b.phaseTimer >= 1.0) {
+                b.isFatigued = false;
+                b.phaseTimer = 0;
+            }
+            const curSpeed = b.isFatigued ? 0.9 : (b.enraged ? 3.1 : 2.6);
+            b.animTimer += dt * (b.isFatigued ? 6 : 16);
+            b.x += Math.cos(angle) * curSpeed * step;
+            b.y += Math.sin(angle) * curSpeed * step;
+        } else if (b.type === 'SPITTER') {
+            b.animTimer += dt * 8;
+            const dist = Math.hypot(this.player.x - b.x, this.player.y - b.y);
+            if (dist > 170) {
+                b.x += Math.cos(angle) * b.speed * step;
+                b.y += Math.sin(angle) * b.speed * step;
+            }
+            b.spitTimer -= dt;
+            if (b.spitTimer <= 0) {
+                b.spitTimer = b.enraged ? 1.6 : 2.3;
+                const count = b.enraged ? 2 : 1;
+                for (let k = 0; k < count; k++) {
+                    this.acidProjectiles.push({
+                        x: b.x, y: b.y, startX: b.x, startY: b.y,
+                        targetX: this.player.x + (k * 45 - (count > 1 ? 22 : 0)),
+                        targetY: this.player.y + (k * 30 - (count > 1 ? 15 : 0)),
+                        progress: 0, duration: 0.95, isMinion: false
+                    });
+                }
+            }
+        } else if (b.type === 'TANK') {
+            b.animTimer += dt * 7;
+            b.x += Math.cos(angle) * (b.enraged ? 1.45 : b.speed) * step;
+            b.y += Math.sin(angle) * (b.enraged ? 1.45 : b.speed) * step;
+            b.slamTimer -= dt;
+            if (b.slamTimer <= 0) {
+                b.slamTimer = b.enraged ? 3.2 : 4.5;
+                sound.playTankSlam(); // Section 4: Dedicated Tank slam audio
+                if (StorageManager.data.settings.screenShake) this.screenShake = 16;
+                this.shockwaves.push({ x: b.x, y: b.y, radius: 20, alpha: 1.0 });
+                if (Math.hypot(this.player.x - b.x, this.player.y - b.y) < 125) {
+                    this.damagePlayer(b.x, b.y);
+                }
+                this.spawnZombie();
+                this.spawnZombie();
+            }
+        }
+
+        b.x = Math.max(this.bounds.minX + b.radius, Math.min(this.bounds.maxX - b.radius, b.x));
+        b.y = Math.max(this.bounds.minY + b.radius, Math.min(this.bounds.maxY - b.radius, b.y));
+
+        if (Math.hypot(this.player.x - b.x, this.player.y - b.y) < this.player.radius + b.radius) {
+            this.damagePlayer(b.x, b.y);
+        }
+    }
+
+    damageBoss(amount, hitX, hitY, isRailgun) {
+        if (!this.boss) return;
+        this.boss.hp -= amount;
+        this.boss.hitFlash = 0.1;
+        this.createParticles(hitX, hitY, isRailgun ? '#00f0ff' : '#ff4757', 6);
+
+        // Section 4: Boss roar phase cue at 50% HP
+        if (!this.boss.enraged && this.boss.hp <= this.boss.maxHp * 0.5 && this.boss.hp > 0) {
+            this.boss.enraged = true;
+            sound.playBossRoar();
+            this.addFloatingText('BOSS ENRAGED!', this.boss.x, this.boss.y - 30, '#ff4757');
+        }
+
+        this.updateBossBar();
+
+        if (this.boss.hp <= 0) {
+            this.bossesDefeated++;
+            this.addScore(250 * this.arena);
+            sound.playExplosion();
+            if (StorageManager.data.settings.screenShake) this.screenShake = 20;
+            this.createParticles(this.boss.x, this.boss.y, '#9b59b6', 30);
+            if (this.boss.type === 'SPITTER') {
+                this.acidPuddles.push({ x: this.boss.x, y: this.boss.y, radius: 42, life: 8.0 });
+            }
+            this.boss = null;
+            this.bossHud.classList.add('hidden');
+            if (this.arena < 5) {
+                this.setState('CLEARED');
+            } else {
+                this.finalizeRun(true);
+            }
+        }
+    }
+
+    updateBossBar() {
+        if (!this.boss) return;
+        const pct = Math.max(0, (this.boss.hp / this.boss.maxHp) * 100);
+        this.bossHpFill.style.width = `${pct}%`;
+    }
+
+    spawnAmmoDrop(x, y) {
+        let amount = Math.floor(Math.random() * 3) + 1;
+        if (this.arena >= 4 && Math.random() < 0.4) amount = 1;
+        this.drops.push({ x, y, amount, life: 4.0 });
+    }
+
+    addScore(pts) {
+        this.score = Math.max(0, this.score + pts);
+        if (pts !== 0 && this.player) {
+            this.addFloatingText((pts > 0 ? '+' : '') + pts, this.player.x, this.player.y - 16, pts > 0 ? '#2ecc71' : '#e74c3c');
+        }
+    }
+
+    addFloatingText(text, x, y, color) {
+        this.floatingTexts.push({ text, x, y, color, alpha: 1.0 });
+    }
+
+    createParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 3 + 1;
+            this.particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                color, alpha: 1.0
+            });
+        }
+    }
+
+    checkWallCollision(cx, cy, r) {
+        for (let w of this.walls) {
+            if (this.circleBoxOverlap(cx, cy, r, w)) return true;
+        }
+        return false;
+    }
+
+    circleBoxOverlap(cx, cy, r, box) {
+        const closestX = Math.max(box.x, Math.min(cx, box.x + box.w));
+        const closestY = Math.max(box.y, Math.min(cy, box.y + box.h));
+        const dx = cx - closestX;
+        const dy = cy - closestY;
+        return (dx * dx + dy * dy) < (r * r);
+    }
+
+    // Section 1: Line-segment-to-circle collision check to prevent Railgun tunneling
+    segmentCircleOverlap(x1, y1, x2, y2, cx, cy, r) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(cx - x1, cy - y1) <= r;
+        let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        const projX = x1 + t * dx;
+        const projY = y1 + t * dy;
+        return Math.hypot(cx - projX, cy - projY) <= r;
+    }
+
+    // Section 1: Cached HUD DOM updates (prevents layout thrashing)
+    setHudText(key, el, val) {
+        if (this.hudCache[key] !== val) {
+            this.hudCache[key] = val;
+            el.innerText = val;
+        }
+    }
+
+    updateHUD() {
+        const heartsStr = '♥'.repeat(Math.max(0, this.player.hp)) + '♡'.repeat(Math.max(0, this.player.maxHp - this.player.hp));
+        this.setHudText('hearts', this.hudHearts, heartsStr);
+
+        const wepLabel = this.weaponType === 'PISTOL' ? 'PISTOL (INF)' : `${this.weaponType} (${this.specialAmmo})`;
+        this.setHudText('weapon', this.hudWeapon, wepLabel);
+        this.setHudText('ammo', this.hudAmmo, this.ammo);
+        this.setHudText('gren', this.hudGrenades, this.grenades);
+        this.setHudText('arena', this.hudArena, this.arena);
+        this.setHudText('timer', this.hudTimer, Math.ceil(this.timer));
+        this.setHudText('score', this.hudScore, this.score);
+        this.setHudText('kills', this.hudKills, this.kills);
+
+        const buffs = [];
+        if (this.player.shieldTimer > 0) buffs.push(`SHIELD ${this.player.shieldTimer.toFixed(1)}s`);
+        if (this.player.speedTimer > 0) buffs.push(`SPEED ${this.player.speedTimer.toFixed(1)}s`);
+        if (this.player.magnetTimer > 0) buffs.push(`MAGNET ${this.player.magnetTimer.toFixed(1)}s`);
+        this.setHudText('buff', this.hudBuff, buffs.join(' | '));
+
+        const muteLabel = StorageManager.data.settings.muted ? '🔇 UNMUTE [M]' : '🔊 MUTE [M]';
+        this.setHudText('mute', this.hudMuteBtn, muteLabel);
+    }
+
+    drawPlayerSprite(x, y, angle, scale = 2) {
+        // Blink during i-frames
+        if (this.player.invulnTimer > 0 && Math.floor(this.player.invulnTimer * 16) % 2 === 0) return;
+
+        this.ctx.imageSmoothingEnabled = false;
+        const dir = (Math.round(angle / (Math.PI / 4)) + 2 + 8) % 8;
+
+        if (this.playerSheet.loaded) {
+            this.ctx.drawImage(
+                this.playerSheet,
+                this.currentFrame * 32, dir * 32, 32, 32,
+                x - 16 * scale, y - 16 * scale,
+                32 * scale, 32 * scale
+            );
+        } else {
+            this.ctx.save();
+            this.ctx.translate(x, y);
+            this.ctx.rotate(angle);
+            this.ctx.fillStyle = '#2980b9';
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.fillStyle = '#7f8c8d';
+            this.ctx.fillRect(0, -3, 16, 6);
+            this.ctx.restore();
+        }
+
+        // Active Shield Ring
+        if (this.player.shieldTimer > 0) {
+            this.ctx.save();
+            this.ctx.strokeStyle = '#f1c40f';
+            this.ctx.lineWidth = 2.5;
+            this.ctx.beginPath();
+            this.ctx.arc(x, y, 22, 0, Math.PI * 2);
+            this.ctx.stroke();
+            this.ctx.restore();
+        }
+    }
+
+    render(dt) {
+        const nowSec = performance.now() / 1000;
+        this.ctx.save();
+
+        if (this.screenShake > 0 && StorageManager.data.settings.screenShake) {
+            const rx = (Math.random() - 0.5) * this.screenShake;
+            const ry = (Math.random() - 0.5) * this.screenShake;
+            this.ctx.translate(rx, ry);
+        }
+
+        // Background Arena Map or Fallback Grid
+        const bg = this.arenaBgs[this.arena];
+        if (bg && bg.loaded) {
+            this.ctx.drawImage(bg, 0, 0, this.width, this.height);
+        } else {
+            this.ctx.fillStyle = '#141414';
+            this.ctx.fillRect(0, 0, this.width, this.height);
+            this.ctx.strokeStyle = '#1f1f1f';
+            this.ctx.lineWidth = 1;
+            for (let x = 0; x < this.width; x += 40) {
+                this.ctx.beginPath(); this.ctx.moveTo(x, 0); this.ctx.lineTo(x, this.height); this.ctx.stroke();
+            }
+            for (let y = 0; y < this.height; y += 40) {
+                this.ctx.beginPath(); this.ctx.moveTo(0, y); this.ctx.lineTo(this.width, y); this.ctx.stroke();
+            }
+        }
+
+        // Acid Puddles
+        for (let ap of this.acidPuddles) {
+            if (this.acidPuddleImg.loaded) {
+                this.ctx.drawImage(this.acidPuddleImg, ap.x - ap.radius, ap.y - ap.radius, ap.radius * 2, ap.radius * 2);
+            } else {
+                this.ctx.fillStyle = 'rgba(155, 89, 182, 0.55)';
+                this.ctx.beginPath();
+                this.ctx.arc(ap.x, ap.y, ap.radius, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+        }
+
+        // Section 3: Fixed Crates with Pulsing Ground Ring (respawns every 15s)
+        const pulseRing = 16 + Math.sin(nowSec * 5) * 4;
+        for (let c of this.fixedCrates) {
+            if (c.respawnTimer > 0) continue;
+            const colorMap = {
+                SHOTGUN: '#2ecc71', RAILGUN: '#00f0ff', MACHINEGUN: '#f39c12',
+                GRENADE: '#e67e22', SHIELD: '#f1c40f', SPEED: '#00f0ff', MAGNET: '#9b59b6'
+            };
+            const col = colorMap[c.type] || '#fff';
+            this.ctx.strokeStyle = col;
+            this.ctx.lineWidth = 2;
+            this.ctx.beginPath();
+            this.ctx.arc(c.x, c.y, pulseRing, 0, Math.PI * 2);
+            this.ctx.stroke();
+
+            this.ctx.fillStyle = col;
+            this.ctx.fillRect(c.x - 9, c.y - 9, 18, 18);
+            this.ctx.fillStyle = '#000';
+            this.ctx.font = 'bold 10px Courier New';
+            this.ctx.fillText(c.type[0], c.x - 3, c.y + 4);
+        }
+
+        // Section 3: Ammo Drops with Shimmer Ring & Final 1.0s Rapid Blink
+        for (let d of this.drops) {
+            if (d.life <= 1.0 && Math.floor(d.life * 14) % 2 === 0) continue;
+            this.ctx.strokeStyle = 'rgba(241, 196, 15, 0.55)';
+            this.ctx.lineWidth = 1.5;
+            this.ctx.beginPath();
+            this.ctx.arc(d.x, d.y, 10 + Math.sin(nowSec * 8) * 2.5, 0, Math.PI * 2);
+            this.ctx.stroke();
+
+            this.ctx.fillStyle = '#f1c40f';
+            this.ctx.beginPath();
+            this.ctx.arc(d.x, d.y, 6, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.font = 'bold 10px Courier New';
+            this.ctx.fillText(`+${d.amount}`, d.x - 7, d.y - 9);
+        }
+
+        // Zombies (Walkers, Runner Minions, Spitter Minions)
+        for (let z of this.zombies) {
+            const dir = (Math.round(z.angle / (Math.PI / 4)) + 2 + 8) % 8;
+            const frame = Math.floor(z.animTimer) % 4;
+            if (this.zombieSheet.loaded) {
+                this.ctx.save();
+                this.ctx.imageSmoothingEnabled = false;
+                if (z.type === 'RUNNER_MINION') this.ctx.filter = 'hue-rotate(280deg) brightness(1.2)';
+                else if (z.type === 'SPITTER_MINION') this.ctx.filter = 'hue-rotate(190deg) brightness(1.1)';
+                this.ctx.drawImage(this.zombieSheet, frame * 32, dir * 32, 32, 32, z.x - 28, z.y - 28, 56, 56);
+                this.ctx.restore();
+            } else {
+                this.ctx.fillStyle = z.hitFlash > 0 ? '#fff' : (z.type === 'RUNNER_MINION' ? '#e74c3c' : (z.type === 'SPITTER_MINION' ? '#9b59b6' : '#27ae60'));
+                this.ctx.beginPath();
+                this.ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+        }
+
+        // Boss Rendering
+        if (this.boss) {
+            const b = this.boss;
+            this.ctx.save();
+            this.ctx.imageSmoothingEnabled = false;
+            const frame = Math.floor(b.animTimer) % 8;
+            if (b.type === 'RUNNER' && this.runnerSheet.loaded) {
+                const dir4 = Math.abs(Math.cos(b.angle)) > Math.abs(Math.sin(b.angle)) ? (Math.cos(b.angle) > 0 ? 2 : 1) : (Math.sin(b.angle) > 0 ? 0 : 3);
+                this.ctx.drawImage(this.runnerSheet, frame * 32, dir4 * 32, 32, 32, b.x - 42, b.y - 42, 84, 84);
+            } else if (b.type === 'SPITTER' && this.spitterSheet.loaded) {
+                const dir8 = (Math.round(b.angle / (Math.PI / 4)) + 2 + 8) % 8;
+                this.ctx.drawImage(this.spitterSheet, frame * 32, dir8 * 32, 32, 32, b.x - 46, b.y - 46, 92, 92);
+            } else if (b.type === 'TANK' && this.tankSheet.loaded) {
+                const dir4 = Math.abs(Math.cos(b.angle)) > Math.abs(Math.sin(b.angle)) ? (Math.cos(b.angle) > 0 ? 2 : 1) : (Math.sin(b.angle) > 0 ? 0 : 3);
+                this.ctx.drawImage(this.tankSheet, frame * 32, dir4 * 32, 32, 32, b.x - 52, b.y - 52, 104, 104);
+            } else {
+                this.ctx.fillStyle = b.hitFlash > 0 ? '#fff' : '#c0392b';
+                this.ctx.beginPath();
+                this.ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+            this.ctx.restore();
+        }
+
+        // Section 3: Telegraphed Acid Reticles & Lobbed Projectiles
+        for (let ap of this.acidProjectiles) {
+            const retPulse = 14 + Math.sin(nowSec * 18) * 5;
+            this.ctx.strokeStyle = 'rgba(231, 76, 60, 0.85)';
+            this.ctx.lineWidth = 2;
+            this.ctx.beginPath();
+            this.ctx.arc(ap.targetX, ap.targetY, retPulse, 0, Math.PI * 2);
+            this.ctx.stroke();
+
+            const arcHeight = Math.sin(ap.progress * Math.PI) * 35;
+            this.ctx.fillStyle = '#9b59b6';
+            this.ctx.beginPath();
+            this.ctx.arc(ap.x, ap.y - arcHeight, 7, 0, Math.PI * 2);
+            this.ctx.fill();
+        }
+
+        // Bullets (Glowing Blue Laser Beam for Railgun)
+        for (let b of this.bullets) {
+            if (b.isRailgun) {
+                this.ctx.save();
+                this.ctx.strokeStyle = 'rgba(0, 210, 255, 0.85)';
+                this.ctx.lineWidth = 8;
+                this.ctx.beginPath();
+                this.ctx.moveTo(b.prevX, b.prevY);
+                this.ctx.lineTo(b.x, b.y);
+                this.ctx.stroke();
+
+                this.ctx.strokeStyle = '#ffffff';
+                this.ctx.lineWidth = 2.5;
+                this.ctx.beginPath();
+                this.ctx.moveTo(b.prevX, b.prevY);
+                this.ctx.lineTo(b.x, b.y);
+                this.ctx.stroke();
+                this.ctx.restore();
+            } else {
+                this.ctx.fillStyle = '#f39c12';
+                this.ctx.beginPath();
+                this.ctx.arc(b.x, b.y, 3, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+        }
+
+        // Grenades, Explosions & Shockwaves
+        for (let g of this.grenadeObjs) {
+            this.ctx.fillStyle = Math.floor(g.fuse * 12) % 2 === 0 ? '#e74c3c' : '#2ecc71';
+            this.ctx.beginPath();
+            this.ctx.arc(g.x, g.y, 6, 0, Math.PI * 2);
+            this.ctx.fill();
+        }
+        for (let ex of this.explosions) {
+            this.ctx.save();
+            this.ctx.globalAlpha = ex.alpha * 0.55;
+            this.ctx.fillStyle = '#e67e22';
+            this.ctx.beginPath();
+            this.ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.restore();
+        }
+        for (let sw of this.shockwaves) {
+            this.ctx.save();
+            this.ctx.globalAlpha = sw.alpha;
+            this.ctx.strokeStyle = '#f1c40f';
+            this.ctx.lineWidth = 4;
+            this.ctx.beginPath();
+            this.ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+            this.ctx.stroke();
+            this.ctx.restore();
+        }
+
+        // Player
+        if (this.player) {
+            this.drawPlayerSprite(this.player.x, this.player.y, this.player.angle, 2);
+        }
+
+        // Particles & Floating Texts
+        for (let p of this.particles) {
+            this.ctx.save();
+            this.ctx.globalAlpha = p.alpha;
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(p.x, p.y, 3, 3);
+            this.ctx.restore();
+        }
+        for (let ft of this.floatingTexts) {
+            this.ctx.save();
+            this.ctx.globalAlpha = ft.alpha;
+            this.ctx.fillStyle = ft.color;
+            this.ctx.font = 'bold 15px Courier New';
+            this.ctx.fillText(ft.text, ft.x, ft.y);
+            this.ctx.restore();
+        }
+
+        // Section 3: Dynamic Directional Flashlight Cone + Ambient Body Circle
+        if (this.state === 'PLAYING' && this.player) {
+            const rangeMult = 1 + (StorageManager.data.upgrades.flashlight * 0.15) + (this.player.speedTimer > 0 ? 0.2 : 0);
+            const coneDist = 340 * rangeMult;
+            const spread = 0.52; // ~60-degree flashlight cone
+
+            this.dCtx.clearRect(0, 0, this.width, this.height);
+            this.dCtx.fillStyle = 'rgba(5, 5, 5, 0.90)';
+            this.dCtx.fillRect(0, 0, this.width, this.height);
+
+            this.dCtx.save();
+            this.dCtx.globalCompositeOperation = 'destination-out';
+
+            // 1. Ambient close-range circle around survivor
+            const ambGrad = this.dCtx.createRadialGradient(this.player.x, this.player.y, 15, this.player.x, this.player.y, 95 * rangeMult);
+            ambGrad.addColorStop(0, 'rgba(0,0,0,1)');
+            ambGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            this.dCtx.fillStyle = ambGrad;
+            this.dCtx.beginPath();
+            this.dCtx.arc(this.player.x, this.player.y, 95 * rangeMult, 0, Math.PI * 2);
+            this.dCtx.fill();
+
+            // 2. Directional Flashlight Cone aimed at player.angle
+            const coneGrad = this.dCtx.createRadialGradient(this.player.x, this.player.y, 10, this.player.x, this.player.y, coneDist);
+            coneGrad.addColorStop(0, 'rgba(0,0,0,1)');
+            coneGrad.addColorStop(0.75, 'rgba(0,0,0,0.75)');
+            coneGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            this.dCtx.fillStyle = coneGrad;
+            this.dCtx.beginPath();
+            this.dCtx.moveTo(this.player.x, this.player.y);
+            this.dCtx.arc(this.player.x, this.player.y, coneDist, this.player.angle - spread, this.player.angle + spread);
+            this.dCtx.closePath();
+            this.dCtx.fill();
+
+            this.dCtx.restore();
+            this.ctx.drawImage(this.darkCanvas, 0, 0);
+        }
+
+        // Low Ammo Pulse
+        if (this.state === 'PLAYING' && this.ammo <= 5) {
+            this.ctx.save();
+            const pulse = (Math.sin(this.lowAmmoPulseTimer) + 1) * 0.16;
+            this.ctx.fillStyle = `rgba(192, 57, 43, ${pulse})`;
+            this.ctx.fillRect(0, 0, this.width, this.height);
+            this.ctx.restore();
+        }
+
+        this.ctx.restore();
+    }
+}
+
+window.addEventListener('load', () => {
+    const game = new Game();
+    game.start();
+});
+</script>
+</body>
+</html>
