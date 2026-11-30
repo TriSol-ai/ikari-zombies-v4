@@ -947,6 +947,12 @@ class InputManager {
         this.mousePos = { x: 0, y: 0 };
         this.mouseDown = false;
         this.usingMouse = false;
+        this.keysDown = {};
+        this.justPressed = {};
+        this.prevGamepadGrenade = false;
+        this.prevGamepadPause = false;
+        this.prevGamepadConfirm = false;
+
         this.pausePressed = false;
         this.confirmPressed = false;
         this.grenadePressed = false;
@@ -964,6 +970,13 @@ class InputManager {
 
         window.addEventListener('keydown', (e) => {
             unlockAndFocus();
+            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (!e.repeat && !this.keysDown[e.code]) {
+                this.justPressed[e.code] = true;
+            }
+            this.keysDown[e.code] = true;
             this.keys[e.code] = true;
             if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
                 this.usingMouse = false;
@@ -971,7 +984,9 @@ class InputManager {
         }, false);
 
         window.addEventListener('keyup', (e) => {
+            this.keysDown[e.code] = false;
             this.keys[e.code] = false;
+            this.justPressed[e.code] = false;
         }, false);
 
         window.addEventListener('mousemove', (e) => {
@@ -1165,11 +1180,23 @@ class InputManager {
                 this.usingMouse = false;
                 this.aimDir.isFire = true;
             }
-            if ((gp.buttons[4] && gp.buttons[4].pressed) || (gp.buttons[6] && gp.buttons[6].value > 0.3)) {
+            const gpGrenade = Boolean((gp.buttons[4] && gp.buttons[4].pressed) || (gp.buttons[6] && gp.buttons[6].value > 0.3));
+            if (gpGrenade && !this.prevGamepadGrenade) {
                 this.grenadePressed = true;
             }
-            if (gp.buttons[9] && gp.buttons[9].pressed) this.pausePressed = true;
-            if (gp.buttons[0] && gp.buttons[0].pressed) this.confirmPressed = true;
+            this.prevGamepadGrenade = gpGrenade;
+
+            const gpPause = Boolean(gp.buttons[9] && gp.buttons[9].pressed);
+            if (gpPause && !this.prevGamepadPause) this.pausePressed = true;
+            this.prevGamepadPause = gpPause;
+
+            const gpConfirm = Boolean(gp.buttons[0] && gp.buttons[0].pressed);
+            if (gpConfirm && !this.prevGamepadConfirm) this.confirmPressed = true;
+            this.prevGamepadConfirm = gpConfirm;
+        } else {
+            this.prevGamepadGrenade = false;
+            this.prevGamepadPause = false;
+            this.prevGamepadConfirm = false;
         }
 
         // 6. Mouse Aiming & Firing
@@ -1192,8 +1219,8 @@ class InputManager {
     }
 
     isKeyJustPressed(code) {
-        if (this.keys[code]) {
-            this.keys[code] = false;
+        if (this.justPressed[code]) {
+            this.justPressed[code] = false;
             return true;
         }
         return false;
@@ -1243,6 +1270,7 @@ class Game {
         // Section 1: dt-based cooldown accumulators
         this.shotTimer = 999;
         this.meleeTimer = 999;
+        this.grenadeTimer = 999;
         this.spawnTimer = 0;
         this.bossWarningTimer = 0;
         this.screenShake = 0;
@@ -1873,6 +1901,7 @@ class Game {
         // Update dt cooldowns & timers
         this.shotTimer += dt;
         this.meleeTimer += dt;
+        this.grenadeTimer += dt;
         this.lowAmmoPulseTimer += dt * 5;
         if (this.player.invulnTimer > 0) this.player.invulnTimer -= dt;
         if (this.player.shieldTimer > 0) this.player.shieldTimer -= dt;
@@ -1974,8 +2003,10 @@ class Game {
             }
         }
 
-        // Grenade Throw
-        if (this.input.grenadePressed && this.grenades > 0) {
+        // Grenade Throw (strictly 1 per button press + 0.25s safety cooldown)
+        if (this.input.grenadePressed && this.grenades > 0 && this.grenadeTimer >= 0.25) {
+            this.grenadeTimer = 0;
+            this.input.grenadePressed = false;
             this.throwGrenade();
         }
 
