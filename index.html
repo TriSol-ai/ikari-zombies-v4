@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ikari Zombies - Commercial Edition (v4)</title>
+    <title>Ikari Zombies - Commercial Edition (v5)</title>
     <style>
         * {
             box-sizing: border-box;
@@ -23,7 +23,7 @@
             justify-content: center;
             align-items: center;
         }
-        /* Section 3: Responsive 16:9 Canvas Scaling */
+        /* Responsive 16:9 Canvas Scaling */
         #game-container {
             position: relative;
             width: 100vw;
@@ -53,56 +53,56 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(5, 8, 10, 0.90);
+            background: rgba(5, 8, 10, 0.92);
             text-align: center;
             z-index: 20;
-            padding: 20px;
+            padding: 16px;
             overflow-y: auto;
         }
         .hidden {
             display: none !important;
         }
         h1 {
-            font-size: clamp(28px, 4.5vw, 50px);
+            font-size: clamp(24px, 4vw, 46px);
             color: #2ecc71;
             text-shadow: 0 0 18px rgba(46, 204, 113, 0.65);
-            margin-bottom: 8px;
-            letter-spacing: 4px;
+            margin-bottom: 6px;
+            letter-spacing: 3px;
         }
         h2 {
-            font-size: clamp(22px, 3.2vw, 34px);
+            font-size: clamp(20px, 3vw, 32px);
             color: #e74c3c;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             letter-spacing: 2px;
         }
         p {
-            font-size: clamp(13px, 1.5vw, 17px);
+            font-size: clamp(12px, 1.4vw, 16px);
             color: #cccccc;
-            margin: 5px 0;
-            max-width: 85%;
-            line-height: 1.35;
+            margin: 4px 0;
+            max-width: 88%;
+            line-height: 1.3;
         }
-        /* Section 5: Commercial Menu Buttons, Badges & Modals */
+        /* Commercial Menu Buttons, Badges & Modals */
         .badge-bar {
             display: flex;
-            gap: 14px;
-            margin: 8px 0 14px;
+            gap: 10px;
+            margin: 6px 0 10px;
             flex-wrap: wrap;
             justify-content: center;
         }
         .badge {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 4px;
-            font-size: clamp(12px, 1.3vw, 15px);
+            font-size: clamp(11px, 1.2vw, 14px);
             color: #f1c40f;
             font-weight: bold;
         }
         .btn-row {
             display: flex;
-            gap: 12px;
-            margin-top: 14px;
+            gap: 10px;
+            margin-top: 10px;
             flex-wrap: wrap;
             justify-content: center;
         }
@@ -110,9 +110,9 @@
             background: #1e272e;
             color: #ffffff;
             border: 2px solid #2ecc71;
-            padding: 10px 20px;
+            padding: 8px 16px;
             font-family: inherit;
-            font-size: clamp(13px, 1.4vw, 17px);
+            font-size: clamp(12px, 1.3vw, 15px);
             font-weight: bold;
             cursor: pointer;
             border-radius: 4px;
@@ -131,6 +131,14 @@
             background: #3498db;
             color: #fff;
         }
+        .menu-btn.danger {
+            border-color: #e74c3c;
+            color: #ff6b81;
+        }
+        .menu-btn.danger:hover {
+            background: #e74c3c;
+            color: #fff;
+        }
         .menu-btn.ad-btn {
             border-color: #f1c40f;
             background: rgba(241, 196, 15, 0.15);
@@ -145,38 +153,72 @@
             cursor: not-allowed;
             transform: none;
         }
-        .btn-prompt {
-            margin-top: 16px;
-            font-size: clamp(14px, 1.6vw, 19px);
-            color: #f1c40f;
-            animation: pulse 1.2s infinite ease-in-out;
+        /* Threat Level Selector */
+        .threat-bar {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .threat-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #555;
+            color: #aaa;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
             cursor: pointer;
         }
-        @keyframes pulse {
-            0% { opacity: 0.4; transform: scale(0.98); }
-            50% { opacity: 1; transform: scale(1.02); }
-            100% { opacity: 0.4; transform: scale(0.98); }
+        .threat-btn.active {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.25);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.4);
+        }
+        .threat-btn.active.normal {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.2);
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.3);
+        }
+        .threat-btn.active.apoc {
+            border-color: #9b59b6;
+            background: rgba(155, 89, 182, 0.3);
+            box-shadow: 0 0 12px rgba(155, 89, 182, 0.5);
         }
         /* Settings & Shop Grids */
+        .shop-section-title {
+            width: 90%;
+            max-width: 780px;
+            text-align: left;
+            font-size: 13px;
+            color: #f1c40f;
+            border-bottom: 1px solid rgba(241, 196, 15, 0.3);
+            padding-bottom: 3px;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
         .panel-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(220px, 1fr));
-            gap: 10px;
-            width: 85%;
-            max-width: 680px;
-            margin: 12px 0;
+            gap: 8px;
+            width: 90%;
+            max-width: 780px;
+            margin: 8px 0;
             text-align: left;
         }
         .panel-card {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 10px 12px;
+            padding: 8px 10px;
             border-radius: 5px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 6px;
-            font-size: 13px;
+            gap: 5px;
+            font-size: 12px;
         }
         .panel-card label {
             display: flex;
@@ -185,6 +227,10 @@
             color: #ecf0f1;
             font-weight: bold;
         }
+        .panel-card .sub {
+            font-size: 11px;
+            color: #95a5a6;
+        }
         .panel-card input[type="range"] {
             width: 100%;
             accent-color: #2ecc71;
@@ -192,13 +238,18 @@
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 8px 24px;
+            gap: 6px 20px;
             background: rgba(255,255,255,0.06);
-            padding: 12px 20px;
+            padding: 10px 18px;
             border-radius: 6px;
-            margin: 10px 0;
-            font-size: clamp(13px, 1.4vw, 16px);
+            margin: 8px 0;
+            font-size: clamp(12px, 1.3vw, 15px);
             text-align: left;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+            100% { opacity: 0.4; transform: scale(0.98); }
         }
         /* In-game HUD */
         #hud {
@@ -206,14 +257,14 @@
             top: 0;
             left: 0;
             width: 100%;
-            padding: 10px 18px;
+            padding: 8px 16px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             pointer-events: none;
             z-index: 10;
             font-weight: bold;
-            font-size: clamp(13px, 1.5vw, 18px);
+            font-size: clamp(12px, 1.4vw, 16px);
             text-shadow: 2px 2px 4px #000;
         }
         .hud-stat {
@@ -225,26 +276,38 @@
             color: #f39c12;
         }
         #hud-hearts {
-            font-size: clamp(15px, 1.8vw, 21px);
+            font-size: clamp(14px, 1.7vw, 20px);
             letter-spacing: 2px;
             color: #e74c3c;
         }
-        #hud-mute-btn {
+        .hud-btn-group {
+            display: flex;
+            gap: 6px;
+            margin-top: 3px;
             pointer-events: auto;
-            background: rgba(0, 0, 0, 0.65);
+        }
+        .hud-mini-btn {
+            background: rgba(0, 0, 0, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.35);
             color: #fff;
-            padding: 4px 10px;
+            padding: 3px 8px;
             font-family: inherit;
-            font-size: 13px;
+            font-size: 11px;
             font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
-            margin-top: 4px;
         }
-        #hud-mute-btn:hover {
+        .hud-mini-btn:hover:not(:disabled) {
             border-color: #2ecc71;
             color: #2ecc71;
+        }
+        .hud-mini-btn.scrap-drop {
+            border-color: #f1c40f;
+            color: #f1c40f;
+        }
+        .hud-mini-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
         /* Boss Health Bar */
         #boss-hud {
@@ -299,7 +362,7 @@
             font-size: clamp(22px, 3vw, 34px);
             animation: pulse 0.5s infinite;
         }
-        /* Section 1: Functional Touch Controls */
+        /* Functional Touch Controls */
         #touch-controls {
             position: absolute;
             bottom: 14px;
@@ -368,14 +431,17 @@
                 <div>AMMO: <span id="hud-ammo">30</span> | GREN: <span id="hud-grenades">1</span></div>
             </div>
             <div class="hud-stat" style="align-items: center;">
-                <div>ARENA <span id="hud-arena">1</span> / 5</div>
-                <div style="font-size: clamp(20px, 2.4vw, 28px); color: #e74c3c;"><span id="hud-timer">60</span>s</div>
-                <div id="hud-buff" style="font-size: 13px; color: #00f0ff;"></div>
+                <div>ARENA <span id="hud-arena">1</span> <span id="hud-loop-tag" style="color:#9b59b6;"></span></div>
+                <div style="font-size: clamp(19px, 2.3vw, 26px); color: #e74c3c;"><span id="hud-timer">60</span>s</div>
+                <div id="hud-buff" style="font-size: 12px; color: #00f0ff;"></div>
             </div>
             <div class="hud-stat" style="align-items: flex-end;">
-                <div>SCORE: <span id="hud-score">0</span></div>
-                <div>KILLS: <span id="hud-kills">0</span></div>
-                <button id="hud-mute-btn" type="button">🔊 MUTE [M]</button>
+                <div>SCORE: <span id="hud-score">0</span> (<span id="hud-mult">1.0x</span>)</div>
+                <div>KILLS: <span id="hud-kills">0</span> | ⚙️ <span id="hud-scrap">0</span></div>
+                <div class="hud-btn-group">
+                    <button id="hud-airdrop-btn" class="hud-mini-btn scrap-drop" type="button">📦 DROP 75⚙️ [B]</button>
+                    <button id="hud-mute-btn" class="hud-mini-btn" type="button">🔊 [M]</button>
+                </div>
             </div>
         </div>
 
@@ -395,28 +461,42 @@
             <h1>IKARI ZOMBIES</h1>
             <div class="badge-bar">
                 <div class="badge">🏆 BEST SCORE: <span id="title-highscore">0</span></div>
-                <div class="badge">🛡️ BEST ARENA: <span id="title-bestarena">1</span>/5</div>
+                <div class="badge">🛡️ BEST ARENA: <span id="title-bestarena">1</span></div>
                 <div class="badge">⚙️ SCRAP: <span id="title-scrap">0</span></div>
             </div>
-            <p>Move: <strong>WASD / Left Stick</strong> | Aim & Fire: <strong>Mouse / Arrows / Right Stick</strong></p>
-            <p>Grenade: <strong>G / Space / LB</strong> | Empty Mag: <strong>Auto-Melee Shove</strong></p>
+
+            <!-- Threat Level Selector -->
+            <div class="threat-bar">
+                <button type="button" class="threat-btn normal active" data-threat="NORMAL">🟢 NORMAL (1.0x Scrap)</button>
+                <button type="button" class="threat-btn" data-threat="NIGHTMARE">🔴 NIGHTMARE (1.5x Scrap | +50% Enemy HP)</button>
+                <button type="button" class="threat-btn apoc" data-threat="APOCALYPSE">🟣 APOCALYPSE (2.0x Scrap | +100% HP & Fast Enrage)</button>
+            </div>
+            <p id="title-loadout-summary" style="color:#f1c40f; font-size:12px;">Active Loadout: Standard Gear</p>
+            <p style="font-size:12px;">Move: <strong>WASD</strong> | Aim/Fire: <strong>Mouse / Arrows</strong> | Grenade: <strong>G / Space</strong> | Emergency Drop: <strong>B</strong></p>
+
             <div class="btn-row">
                 <button class="menu-btn" id="start-btn" type="button">▶ PLAY</button>
-                <button class="menu-btn secondary" id="open-shop-btn" type="button">🛠️ UPGRADES</button>
+                <button class="menu-btn secondary" id="open-shop-btn" type="button">🛠️ ARMORY & LOADOUT</button>
                 <button class="menu-btn secondary" id="open-settings-btn" type="button">⚙️ SETTINGS</button>
-                <button class="menu-btn ad-btn" id="title-supply-btn" type="button">🎬 SUPPLY DROP (SHOTGUN +1 GREN)</button>
+                <button class="menu-btn ad-btn" id="title-supply-btn" type="button">🎬 FREE SUPPLY DROP</button>
             </div>
         </div>
 
-        <!-- Upgrades / Loadout Shop Overlay -->
+        <!-- Upgrades & Tactical Loadout Shop Overlay -->
         <div id="screen-shop" class="overlay hidden">
-            <h1 style="color: #3498db;">ARMORY UPGRADES</h1>
+            <h1 style="color: #3498db;">ARMORY & TACTICAL LOADOUT</h1>
             <div class="badge-bar">
                 <div class="badge">⚙️ AVAILABLE SCRAP: <span id="shop-scrap">0</span></div>
             </div>
+
+            <div class="shop-section-title">PERMANENT UPGRADES & OVERCLOCK MASTERY</div>
             <div class="panel-grid" id="shop-grid"></div>
+
+            <div class="shop-section-title">PRE-RUN TACTICAL CONSUMABLES (EQUIP FOR NEXT RUN)</div>
+            <div class="panel-grid" id="consumables-grid"></div>
+
             <div class="btn-row">
-                <button class="menu-btn" id="close-shop-btn" type="button">← BACK TO TITLE</button>
+                <button class="menu-btn" id="close-shop-btn" type="button">← SAVE & BACK TO TITLE</button>
             </div>
         </div>
 
@@ -475,7 +555,7 @@
         <div id="screen-cleared" class="overlay hidden">
             <h1 style="color: #3498db;">ARENA CLEARED!</h1>
             <p id="cleared-text">Prepare for the next zone...</p>
-            <p style="color: #95a5a6; font-size: 13px;" id="interstitial-status">[Interstitial Ad Break Ready]</p>
+            <p style="color: #95a5a6; font-size: 12px;" id="interstitial-status">[Interstitial Ad Break Ready]</p>
             <div class="btn-row">
                 <button class="menu-btn" id="next-arena-btn" type="button">▶ CONTINUE TO NEXT ARENA</button>
                 <button class="menu-btn ad-btn" id="cleared-supply-btn" type="button">🎬 SUPPLY DROP (SHOTGUN +1 GREN)</button>
@@ -488,12 +568,12 @@
             <div id="go-new-record" class="badge hidden" style="border-color:#2ecc71; color:#2ecc71;">★ NEW HIGH SCORE! ★</div>
             <div class="stats-grid">
                 <div>Final Score: <span id="go-score" style="color:#f1c40f;">0</span></div>
-                <div>Reached Arena: <span id="go-arena" style="color:#3498db;">1</span> / 5</div>
+                <div>Reached Arena: <span id="go-arena" style="color:#3498db;">1</span></div>
                 <div>Total Kills: <span id="go-kills" style="color:#e74c3c;">0</span></div>
                 <div>Melee Kills: <span id="go-melee" style="color:#e67e22;">0</span></div>
                 <div>Accuracy: <span id="go-acc" style="color:#2ecc71;">0%</span></div>
                 <div>Bosses Defeated: <span id="go-bosses" style="color:#9b59b6;">0</span></div>
-                <div style="grid-column: span 2; color:#f1c40f; text-align:center;">Scrap Earned: +<span id="go-scrap">0</span></div>
+                <div style="grid-column: span 2; color:#f1c40f; text-align:center;">Net Scrap Earned: +<span id="go-scrap">0</span></div>
             </div>
             <div class="btn-row">
                 <button class="menu-btn ad-btn" id="revive-btn" type="button">🎬 SECOND WIND (REVIVE + FULL AMMO + 3s SHIELD)</button>
@@ -503,21 +583,22 @@
             </div>
         </div>
 
-        <!-- Victory Screen -->
+        <!-- Victory / Endless Loop Choice Screen -->
         <div id="screen-victory" class="overlay hidden">
-            <h1 style="color: #f1c40f;">SURVIVED!</h1>
+            <h1 style="color: #f1c40f;">ARENA 5 CONQUERED!</h1>
             <div id="vic-new-record" class="badge hidden" style="border-color:#2ecc71; color:#2ecc71;">★ NEW HIGH SCORE! ★</div>
             <div class="stats-grid">
-                <div>Final Score: <span id="vic-score" style="color:#f1c40f;">0</span></div>
+                <div>Current Score: <span id="vic-score" style="color:#f1c40f;">0</span></div>
                 <div>Total Kills: <span id="vic-kills" style="color:#e74c3c;">0</span></div>
                 <div>Melee Kills: <span id="vic-melee" style="color:#e67e22;">0</span></div>
                 <div>Accuracy: <span id="vic-acc" style="color:#2ecc71;">0%</span></div>
                 <div>Bosses Defeated: <span id="vic-bosses" style="color:#9b59b6;">0</span></div>
-                <div>Scrap Earned: +<span id="vic-scrap" style="color:#f1c40f;">0</span></div>
+                <div>Scrap Payout: +<span id="vic-scrap" style="color:#f1c40f;">0</span></div>
             </div>
             <div class="btn-row">
+                <button class="menu-btn danger" id="endless-loop-btn" type="button">🔥 ENTER ENDLESS OVERDRIVE (ARENA 6+ | 2X SCORE)</button>
                 <button class="menu-btn ad-btn" id="vic-double-scrap-btn" type="button">🎬 2X SCRAP EARNED</button>
-                <button class="menu-btn" id="restart-vic-btn" type="button">↻ PLAY AGAIN</button>
+                <button class="menu-btn" id="restart-vic-btn" type="button">↻ CASH OUT & PLAY AGAIN</button>
                 <button class="menu-btn secondary" id="share-vic-btn" type="button">📋 SHARE VICTORY</button>
             </div>
         </div>
@@ -532,19 +613,31 @@
 
 <script>
 /* ==========================================================================
-   1. PERSISTENCE, SETTINGS & MONETIZATION SDK HOOKS (Section 5)
+   1. PERSISTENCE, PROGRESSION & MONETIZATION SDK HOOKS
    ========================================================================== */
 const StorageManager = {
-    KEY: 'ikari_zombies_save_v4',
+    KEY: 'ikari_zombies_save_v5',
     data: {
         highScore: 0,
         bestArena: 1,
         scrap: 0,
+        threatLevel: 'NORMAL', // 'NORMAL', 'NIGHTMARE', 'APOCALYPSE'
         upgrades: {
-            ammo: 0,      // +5 starting ammo per level (max 5)
-            grenade: 0,   // +1 max & starting grenade per level (max 2)
-            melee: 0,     // -15% melee cooldown per level (max 3)
-            flashlight: 0 // +15% flashlight range per level (max 3)
+            ammo: 0,       // Base max 5 (+3 ammo/lv = +15 max), Mastery unlocks Score Multiplier (+5%/lv)
+            grenade: 0,    // Base max 2 (+1 max/start grenade), Mastery unlocks Explosion Radius (+10%/lv)
+            melee: 0,      // Base max 3 (-15% cooldown), Mastery unlocks Crit/Knockback Damage (+15%/lv)
+            flashlight: 0  // Base max 3 (+15% range), Mastery unlocks Scrap Magnet & Drop Bonus (+10%/lv)
+        },
+        mastery: {
+            ammo: 0,
+            grenade: 0,
+            melee: 0,
+            flashlight: 0
+        },
+        consumables: {
+            extraHeart: false,   // 100 Scrap: +1 Max Heart for next run
+            heavyStart: false,   // 120 Scrap: Start with Railgun (10 shots)
+            autoMedkit: false    // 150 Scrap: Auto-revive once on fatal hit
         },
         settings: {
             masterVol: 0.8,
@@ -557,13 +650,21 @@ const StorageManager = {
     },
     load() {
         try {
-            const raw = localStorage.getItem(this.KEY);
+            const raw = localStorage.getItem(this.KEY) || localStorage.getItem('ikari_zombies_save_v4');
             if (raw) {
                 const parsed = JSON.parse(raw);
                 this.data.highScore = parsed.highScore || 0;
                 this.data.bestArena = parsed.bestArena || 1;
                 this.data.scrap = parsed.scrap || 0;
-                if (parsed.upgrades) Object.assign(this.data.upgrades, parsed.upgrades);
+                if (parsed.threatLevel) this.data.threatLevel = parsed.threatLevel;
+                if (parsed.upgrades) {
+                    this.data.upgrades.ammo = Math.min(5, parsed.upgrades.ammo || 0);
+                    this.data.upgrades.grenade = Math.min(2, parsed.upgrades.grenade || 0);
+                    this.data.upgrades.melee = Math.min(3, parsed.upgrades.melee || 0);
+                    this.data.upgrades.flashlight = Math.min(3, parsed.upgrades.flashlight || 0);
+                }
+                if (parsed.mastery) Object.assign(this.data.mastery, parsed.mastery);
+                if (parsed.consumables) Object.assign(this.data.consumables, parsed.consumables);
                 if (parsed.settings) Object.assign(this.data.settings, parsed.settings);
             }
         } catch (e) {}
@@ -576,7 +677,6 @@ const StorageManager = {
 };
 StorageManager.load();
 
-// Portal-ready Ad SDK wrapper (hooks cleanly into CrazyGames / Poki / AdinPlay SDKs)
 const AdBridge = {
     showRewarded(placement, onReward) {
         if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad) {
@@ -586,7 +686,6 @@ const AdBridge = {
             });
             return;
         }
-        // Built-in simulated ad fallback for local testing
         onReward();
     },
     showInterstitial(onComplete) {
@@ -603,7 +702,7 @@ const AdBridge = {
 
 
 /* ==========================================================================
-   2. SOUND SYSTEM (Section 1 dt Timers + Section 4 Dark Synth & Pitch Shift)
+   2. SOUND SYSTEM
    ========================================================================== */
 class SoundSystem {
     constructor() {
@@ -617,7 +716,7 @@ class SoundSystem {
         this.heartbeatTimer = 0;
         this.musicStepTimer = 0;
         this.musicStep = 0;
-        this.bassNotes = [55, 55, 65.41, 55, 73.42, 65.41, 49.0, 55]; // Dark A-minor synth pulse
+        this.bassNotes = [55, 55, 65.41, 55, 73.42, 65.41, 49.0, 55];
 
         this.useExternalFiles = false;
         this.audioFiles = {
@@ -669,7 +768,6 @@ class SoundSystem {
     updateMusic(dt, isPaused, isLowAmmo, isPlaying) {
         if (!this.isUnlocked || !this.ctx || !isPlaying) return;
 
-        // Muffle music dynamically when paused or at low ammo
         const targetCutoff = isPaused ? 220 : (isLowAmmo ? 360 : 950);
         this.musicFilter.frequency.setTargetAtTime(targetCutoff, this.ctx.currentTime, 0.12);
 
@@ -706,10 +804,9 @@ class SoundSystem {
         }
 
         const now = this.ctx.currentTime;
-        const pitchJitter = 0.85 + Math.random() * 0.30; // +/- 15% randomization
+        const pitchJitter = 0.85 + Math.random() * 0.30;
 
         if (weaponType === 'RAILGUN') {
-            // Sci-fi zap for Railgun
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = 'sawtooth';
@@ -900,7 +997,6 @@ class SoundSystem {
         osc.stop(now + 0.22);
     }
 
-    // Section 1: dt-driven heartbeat accumulator (pauses properly when PAUSED)
     updateHeartbeat(dt, intervalSec) {
         if (!this.isUnlocked || !this.ctx) return;
         this.heartbeatTimer += dt;
@@ -936,7 +1032,7 @@ const sound = new SoundSystem();
 
 
 /* ==========================================================================
-   3. INPUT MANAGER (Section 1: Full Touch Listeners + Keyboard/Mouse/Gamepad)
+   3. INPUT MANAGER
    ========================================================================== */
 class InputManager {
     constructor(canvas) {
@@ -957,8 +1053,8 @@ class InputManager {
         this.confirmPressed = false;
         this.grenadePressed = false;
         this.mutePressed = false;
+        this.airdropPressed = false;
 
-        // Touch state
         this.isTouchDevice = false;
         this.touchMove = { id: null, x: 0, y: 0 };
         this.touchAim = { id: null, x: 0, y: 0, active: false };
@@ -1103,16 +1199,15 @@ class InputManager {
         this.confirmPressed = false;
         this.grenadePressed = false;
         this.mutePressed = false;
+        this.airdropPressed = false;
         this.moveDir = { x: 0, y: 0 };
         this.aimDir = { x: 0, y: 0, isFire: false, angle: null };
 
-        // 1. Keyboard Movement
         if (this.keys['KeyW']) this.moveDir.y -= 1;
         if (this.keys['KeyS']) this.moveDir.y += 1;
         if (this.keys['KeyA']) this.moveDir.x -= 1;
         if (this.keys['KeyD']) this.moveDir.x += 1;
 
-        // 2. Touch Left Stick Movement
         if (Math.hypot(this.touchMove.x, this.touchMove.y) > 0.12) {
             this.moveDir.x = this.touchMove.x;
             this.moveDir.y = this.touchMove.y;
@@ -1124,7 +1219,6 @@ class InputManager {
             this.moveDir.y /= moveLen;
         }
 
-        // 3. Keyboard Arrow Aiming
         let kbAimX = 0, kbAimY = 0;
         if (this.keys['ArrowUp']) kbAimY -= 1;
         if (this.keys['ArrowDown']) kbAimY += 1;
@@ -1137,7 +1231,6 @@ class InputManager {
             this.aimDir.isFire = true;
         }
 
-        // 4. Touch Right Stick Aiming (with optional Mobile Aim Assist)
         if (this.touchAim.active) {
             this.usingMouse = false;
             let ax = this.touchAim.x;
@@ -1146,7 +1239,7 @@ class InputManager {
                 const stickAngle = Math.atan2(ay, ax);
                 const targetAngle = Math.atan2(nearestTarget.y - player.y, nearestTarget.x - player.x);
                 let diff = Math.atan2(Math.sin(targetAngle - stickAngle), Math.cos(targetAngle - stickAngle));
-                if (Math.abs(diff) < 0.35) { // ~20 deg magnetic cone
+                if (Math.abs(diff) < 0.35) {
                     ax = Math.cos(targetAngle);
                     ay = Math.sin(targetAngle);
                 }
@@ -1156,7 +1249,6 @@ class InputManager {
             this.aimDir.isFire = true;
         }
 
-        // 5. Dynamic Gamepad Polling
         const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
         let gp = null;
         for (let i = 0; i < gamepads.length; i++) {
@@ -1199,7 +1291,6 @@ class InputManager {
             this.prevGamepadConfirm = false;
         }
 
-        // 6. Mouse Aiming & Firing
         if (this.usingMouse && player && !this.isTouchDevice) {
             const dx = this.mousePos.x - player.x;
             const dy = this.mousePos.y - player.y;
@@ -1216,6 +1307,7 @@ class InputManager {
             this.touchGrenadeTriggered = false;
         }
         if (this.isKeyJustPressed('KeyM')) this.mutePressed = true;
+        if (this.isKeyJustPressed('KeyB')) this.airdropPressed = true;
     }
 
     isKeyJustPressed(code) {
@@ -1229,7 +1321,7 @@ class InputManager {
 
 
 /* ==========================================================================
-   4. GAME ENGINE & FULL IMPLEMENTATION (Sections 1 - 5)
+   4. GAME ENGINE & BALANCED PROGRESSION SYSTEM
    ========================================================================== */
 class Game {
     constructor() {
@@ -1238,7 +1330,6 @@ class Game {
         this.width = this.canvas.width;
         this.height = this.canvas.height;
 
-        // Pre-allocated offscreen lighting canvas
         this.darkCanvas = document.createElement('canvas');
         this.darkCanvas.width = this.width;
         this.darkCanvas.height = this.height;
@@ -1255,19 +1346,22 @@ class Game {
         this.shotsHit = 0;
         this.bossesDefeated = 0;
         this.scrapEarned = 0;
+        this.scrapSpentInRun = 0;
         this.revivedThisRun = false;
+        this.autoMedkitAvailable = false;
         this.doubleScrapClaimed = false;
         this.pendingSupplyDrop = false;
+        this.airdropUsedThisArena = false;
 
         this.ammo = 30;
         this.weaponType = 'PISTOL';
         this.specialAmmo = 0;
         this.grenades = 1;
         this.arena = 1;
+        this.loopCount = 0; // 0 = Arenas 1-5, 1+ = Endless Overdrive Loop
         this.timer = 60;
         this.lastTime = 0;
 
-        // Section 1: dt-based cooldown accumulators
         this.shotTimer = 999;
         this.meleeTimer = 999;
         this.grenadeTimer = 999;
@@ -1276,7 +1370,6 @@ class Game {
         this.screenShake = 0;
         this.lowAmmoPulseTimer = 0;
 
-        // Entities
         this.player = null;
         this.zombies = [];
         this.boss = null;
@@ -1296,7 +1389,7 @@ class Game {
 
         this.animTimer = 0;
         this.currentFrame = 0;
-        this.hudCache = {}; // Section 1: HUD DOM cache
+        this.hudCache = {};
 
         this.loadAssets();
         this.initDOM();
@@ -1337,10 +1430,14 @@ class Game {
         this.hudAmmo = document.getElementById('hud-ammo');
         this.hudGrenades = document.getElementById('hud-grenades');
         this.hudArena = document.getElementById('hud-arena');
+        this.hudLoopTag = document.getElementById('hud-loop-tag');
         this.hudTimer = document.getElementById('hud-timer');
         this.hudBuff = document.getElementById('hud-buff');
         this.hudScore = document.getElementById('hud-score');
+        this.hudMult = document.getElementById('hud-mult');
         this.hudKills = document.getElementById('hud-kills');
+        this.hudScrap = document.getElementById('hud-scrap');
+        this.hudAirdropBtn = document.getElementById('hud-airdrop-btn');
         this.hudMuteBtn = document.getElementById('hud-mute-btn');
 
         this.bossHud = document.getElementById('boss-hud');
@@ -1358,6 +1455,16 @@ class Game {
             GAMEOVER: document.getElementById('screen-gameover'),
             VICTORY: document.getElementById('screen-victory')
         };
+
+        // Threat Level Selector
+        document.querySelectorAll('.threat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sound.unlockAudio();
+                StorageManager.data.threatLevel = btn.dataset.threat;
+                StorageManager.save();
+                this.refreshTitleUI();
+            });
+        });
 
         // Title & Navigation Buttons
         document.getElementById('start-btn').addEventListener('click', () => {
@@ -1384,7 +1491,10 @@ class Game {
             this.setState('TITLE');
         });
 
-        // Mute Button
+        // In-Run Emergency Airdrop & Mute Buttons
+        this.hudAirdropBtn.addEventListener('click', () => {
+            this.triggerEmergencyAirdrop();
+        });
         this.hudMuteBtn.addEventListener('click', () => {
             this.toggleMute();
         });
@@ -1399,16 +1509,22 @@ class Game {
         // Arena Cleared Buttons
         document.getElementById('next-arena-btn').addEventListener('click', () => {
             AdBridge.showInterstitial(() => {
-                if (this.arena < 5) {
-                    this.loadArena(this.arena + 1);
-                    this.setState('PLAYING');
-                } else {
-                    this.finalizeRun(true);
-                }
+                this.loadArena(this.arena + 1);
+                this.setState('PLAYING');
             });
         });
 
-        // Rewarded Ad #2: Supply Drop (Title & Cleared)
+        // Endless Overdrive Loop Button
+        document.getElementById('endless-loop-btn').addEventListener('click', () => {
+            AdBridge.showInterstitial(() => {
+                this.loopCount++;
+                this.loadArena(this.arena + 1);
+                this.setState('PLAYING');
+                this.addFloatingText(`ENDLESS LOOP ${this.loopCount}!`, this.player.x, this.player.y - 30, '#9b59b6');
+            });
+        });
+
+        // Rewarded Ad: Supply Drop
         document.getElementById('title-supply-btn').addEventListener('click', (e) => {
             sound.unlockAudio();
             AdBridge.showRewarded('supply_drop_title', () => {
@@ -1428,14 +1544,14 @@ class Game {
             });
         });
 
-        // Rewarded Ad #1: Second Wind Revive
+        // Rewarded Ad: Second Wind Revive
         document.getElementById('revive-btn').addEventListener('click', () => {
             sound.unlockAudio();
             AdBridge.showRewarded('second_wind', () => {
                 this.revivedThisRun = true;
                 this.player.hp = this.player.maxHp;
                 this.player.invulnTimer = 3.0;
-                this.ammo = Math.max(this.ammo, 30 + StorageManager.data.upgrades.ammo * 5);
+                this.ammo = Math.max(this.ammo, 30 + StorageManager.data.upgrades.ammo * 3);
                 this.zombies = [];
                 this.acidProjectiles = [];
                 this.setState('PLAYING');
@@ -1473,14 +1589,14 @@ class Game {
         });
 
         const shareHandler = () => {
-            const text = `🧟 I survived to Arena ${this.arena}/5 in IKARI ZOMBIES with ${this.score} pts and ${this.kills} kills! Can you beat my score?`;
+            const text = `🧟 I survived to Arena ${this.arena} (${StorageManager.data.threatLevel}) in IKARI ZOMBIES with ${this.score} pts and ${this.kills} kills!`;
             if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
             alert('Score copied to clipboard:\n' + text);
         };
         document.getElementById('share-go-btn').addEventListener('click', shareHandler);
         document.getElementById('share-vic-btn').addEventListener('click', shareHandler);
 
-        // Bind Settings Controls (Title & Pause synced)
+        // Bind Settings Controls
         const bindSlider = (id, pauseId, valId, pauseValId, key) => {
             const el1 = document.getElementById(id);
             const el2 = pauseId ? document.getElementById(pauseId) : null;
@@ -1515,6 +1631,41 @@ class Game {
         };
         bindCheck('opt-shake', 'pause-opt-shake', 'screenShake');
         bindCheck('opt-aimassist', 'pause-opt-aimassist', 'aimAssist');
+    }
+
+    getThreatConfig() {
+        const t = StorageManager.data.threatLevel;
+        if (t === 'NIGHTMARE') {
+            return { scrapMult: 1.5, scoreMult: 1.35, hpMult: 1.5, speedMult: 1.12, spawnMult: 0.85, bossEnrageThreshold: 0.70 };
+        }
+        if (t === 'APOCALYPSE') {
+            return { scrapMult: 2.0, scoreMult: 1.75, hpMult: 2.0, speedMult: 1.22, spawnMult: 0.72, bossEnrageThreshold: 0.85 };
+        }
+        return { scrapMult: 1.0, scoreMult: 1.0, hpMult: 1.0, speedMult: 1.0, spawnMult: 1.0, bossEnrageThreshold: 0.50 };
+    }
+
+    getScoreMultiplier() {
+        const threatMult = this.getThreatConfig().scoreMult;
+        const masteryBonus = StorageManager.data.mastery.ammo * 0.05;
+        const loopBonus = this.loopCount * 0.5;
+        return threatMult + masteryBonus + loopBonus;
+    }
+
+    triggerEmergencyAirdrop() {
+        if (this.state !== 'PLAYING' || this.airdropUsedThisArena || StorageManager.data.scrap < 75) return;
+        StorageManager.data.scrap -= 75;
+        this.scrapSpentInRun += 75;
+        this.airdropUsedThisArena = true;
+        StorageManager.save();
+
+        this.ammo += 25;
+        this.grenades = Math.min(this.getMaxGrenades(), this.grenades + 1);
+        this.player.shieldTimer = Math.max(this.player.shieldTimer, 3.0);
+        sound.playPickup();
+        this.createParticles(this.player.x, this.player.y, '#f1c40f', 18);
+        this.addFloatingText('AIRDROP: +25 AMMO, +1 GREN, SHIELD!', this.player.x - 90, this.player.y - 28, '#f1c40f');
+        this.hudCache['scrap'] = null;
+        this.hudCache['airdrop'] = null;
     }
 
     toggleMute() {
@@ -1552,9 +1703,23 @@ class Game {
         document.getElementById('title-highscore').innerText = StorageManager.data.highScore;
         document.getElementById('title-bestarena').innerText = StorageManager.data.bestArena;
         document.getElementById('title-scrap').innerText = StorageManager.data.scrap;
+
+        const curThreat = StorageManager.data.threatLevel;
+        document.querySelectorAll('.threat-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.threat === curThreat);
+        });
+
+        const c = StorageManager.data.consumables;
+        const equipped = [];
+        if (c.extraHeart) equipped.push('+1 Heart');
+        if (c.heavyStart) equipped.push('Railgun Start');
+        if (c.autoMedkit) equipped.push('Auto-Medkit');
+        document.getElementById('title-loadout-summary').innerText =
+            equipped.length > 0 ? `Equipped Loadout: ${equipped.join(' • ')}` : 'Equipped Loadout: Standard Gear (Visit Armory to Equip)';
+
         const supBtn = document.getElementById('title-supply-btn');
         supBtn.disabled = this.pendingSupplyDrop;
-        supBtn.innerText = this.pendingSupplyDrop ? '✓ SUPPLY DROP READY!' : '🎬 SUPPLY DROP (SHOTGUN +1 GREN)';
+        supBtn.innerText = this.pendingSupplyDrop ? '✓ SUPPLY DROP READY!' : '🎬 FREE SUPPLY DROP';
     }
 
     renderShopUI() {
@@ -1562,35 +1727,118 @@ class Game {
         const grid = document.getElementById('shop-grid');
         grid.innerHTML = '';
 
+        // Stretched Upgrade Costs + Overclock Mastery Tiers after Maxing
         const items = [
-            { key: 'ammo', name: '+5 Starting Ammo', max: 5, baseCost: 50 },
-            { key: 'grenade', name: '+1 Max & Start Grenade', max: 2, baseCost: 100 },
-            { key: 'melee', name: '-15% Melee Cooldown', max: 3, baseCost: 75 },
-            { key: 'flashlight', name: '+15% Flashlight Range', max: 3, baseCost: 60 }
+            {
+                key: 'ammo',
+                name: '+3 Starting Ammo',
+                max: 5,
+                costs: [100, 200, 350, 550, 800],
+                masteryName: 'OVERCLOCK: +5% Score Multiplier',
+                masteryBase: 300
+            },
+            {
+                key: 'grenade',
+                name: '+1 Max & Start Grenade',
+                max: 2,
+                costs: [250, 600],
+                masteryName: 'OVERCLOCK: +10% Blast Radius',
+                masteryBase: 350
+            },
+            {
+                key: 'melee',
+                name: '-15% Melee Cooldown',
+                max: 3,
+                costs: [150, 325, 600],
+                masteryName: 'OVERCLOCK: +15% Melee Damage',
+                masteryBase: 300
+            },
+            {
+                key: 'flashlight',
+                name: '+15% Flashlight Range',
+                max: 3,
+                costs: [120, 260, 500],
+                masteryName: 'OVERCLOCK: +10% Scrap & Magnet',
+                masteryBase: 300
+            }
         ];
 
         items.forEach(item => {
             const lvl = StorageManager.data.upgrades[item.key];
-            const cost = item.baseCost * (lvl + 1);
             const maxed = lvl >= item.max;
+            const mLvl = StorageManager.data.mastery[item.key] || 0;
+            const cost = maxed ? (item.masteryBase + mLvl * 150) : item.costs[lvl];
+
+            const card = document.createElement('div');
+            card.className = 'panel-card';
+            if (!maxed) {
+                card.innerHTML = `
+                    <label>${item.name} <span>Lv ${lvl}/${item.max}</span></label>
+                    <button class="menu-btn" ${StorageManager.data.scrap < cost ? 'disabled' : ''}>
+                        UPGRADE (${cost} ⚙️)
+                    </button>
+                `;
+                card.querySelector('button').addEventListener('click', () => {
+                    if (StorageManager.data.scrap >= cost) {
+                        StorageManager.data.scrap -= cost;
+                        StorageManager.data.upgrades[item.key]++;
+                        StorageManager.save();
+                        sound.playPickup();
+                        this.renderShopUI();
+                    }
+                });
+            } else {
+                card.style.borderColor = '#f1c40f';
+                card.innerHTML = `
+                    <label style="color:#f1c40f;">${item.masteryName} <span>Rank ${mLvl}</span></label>
+                    <button class="menu-btn ad-btn" ${StorageManager.data.scrap < cost ? 'disabled' : ''}>
+                        OVERCLOCK (${cost} ⚙️)
+                    </button>
+                `;
+                card.querySelector('button').addEventListener('click', () => {
+                    if (StorageManager.data.scrap >= cost) {
+                        StorageManager.data.scrap -= cost;
+                        StorageManager.data.mastery[item.key] = mLvl + 1;
+                        StorageManager.save();
+                        sound.playPickup();
+                        this.renderShopUI();
+                    }
+                });
+            }
+            grid.appendChild(card);
+        });
+
+        // Pre-Run Tactical Consumables
+        const cGrid = document.getElementById('consumables-grid');
+        cGrid.innerHTML = '';
+
+        const consumablesList = [
+            { key: 'extraHeart', name: 'Kevlar Vest (+1 Max Heart)', desc: 'Start run with 4 Hearts instead of 3', cost: 100 },
+            { key: 'heavyStart', name: 'Railgun Drop (10 Slugs)', desc: 'Begin Arena 1 with piercing Railgun', cost: 120 },
+            { key: 'autoMedkit', name: 'Auto-Inject Adrenaline', desc: 'Automatically revives you once on fatal hit', cost: 150 }
+        ];
+
+        consumablesList.forEach(con => {
+            const isEquipped = StorageManager.data.consumables[con.key];
             const card = document.createElement('div');
             card.className = 'panel-card';
             card.innerHTML = `
-                <label>${item.name} <span>Lv ${lvl}/${item.max}</span></label>
-                <button class="menu-btn" ${maxed || StorageManager.data.scrap < cost ? 'disabled' : ''}>
-                    ${maxed ? 'MAXED' : `BUY (${cost} SCRAP)`}
+                <label>${con.name} <span style="color:${isEquipped ? '#2ecc71' : '#95a5a6'};">${isEquipped ? 'EQUIPPED' : `${con.cost} ⚙️`}</span></label>
+                <div class="sub">${con.desc}</div>
+                <button class="menu-btn ${isEquipped ? 'secondary' : ''}" ${!isEquipped && StorageManager.data.scrap < con.cost ? 'disabled' : ''}>
+                    ${isEquipped ? '✓ EQUIPPED FOR NEXT RUN' : `BUY & EQUIP (${con.cost} ⚙️)`}
                 </button>
             `;
             card.querySelector('button').addEventListener('click', () => {
-                if (!maxed && StorageManager.data.scrap >= cost) {
-                    StorageManager.data.scrap -= cost;
-                    StorageManager.data.upgrades[item.key]++;
+                if (!isEquipped && StorageManager.data.scrap >= con.cost) {
+                    StorageManager.data.scrap -= con.cost;
+                    StorageManager.data.consumables[con.key] = true;
                     StorageManager.save();
                     sound.playPickup();
                     this.renderShopUI();
                 }
             });
-            grid.appendChild(card);
+            cGrid.appendChild(card);
         });
     }
 
@@ -1630,6 +1878,8 @@ class Game {
 
     resetGame() {
         const upg = StorageManager.data.upgrades;
+        const con = StorageManager.data.consumables;
+
         this.score = 0;
         this.kills = 0;
         this.meleeKills = 0;
@@ -1637,13 +1887,28 @@ class Game {
         this.shotsHit = 0;
         this.bossesDefeated = 0;
         this.scrapEarned = 0;
+        this.scrapSpentInRun = 0;
         this.revivedThisRun = false;
         this.doubleScrapClaimed = false;
+        this.loopCount = 0;
 
-        this.ammo = 30 + (upg.ammo * 5);
+        // Capped starting ammo bonus (+3/lv, max +15) so scarce-ammo tension holds
+        this.ammo = 30 + (upg.ammo * 3);
         this.grenades = 1 + upg.grenade;
         this.weaponType = 'PISTOL';
         this.specialAmmo = 0;
+
+        // Consume equipped pre-run tactical items
+        const startingMaxHp = con.extraHeart ? 4 : 3;
+        this.autoMedkitAvailable = Boolean(con.autoMedkit);
+        if (con.heavyStart) {
+            this.weaponType = 'RAILGUN';
+            this.specialAmmo = 10;
+        }
+        con.extraHeart = false;
+        con.heavyStart = false;
+        con.autoMedkit = false;
+        StorageManager.save();
 
         if (this.pendingSupplyDrop) {
             this.weaponType = 'SHOTGUN';
@@ -1653,15 +1918,19 @@ class Game {
         }
 
         this.hudCache = {};
-        this.loadArena(1);
+        this.loadArena(1, startingMaxHp);
     }
 
-    loadArena(arenaNum) {
+    loadArena(arenaNum, overrideMaxHp = null) {
         this.arena = arenaNum;
+        this.airdropUsedThisArena = false;
         if (arenaNum > StorageManager.data.bestArena) {
             StorageManager.data.bestArena = arenaNum;
             StorageManager.save();
         }
+
+        const prevMaxHp = this.player ? this.player.maxHp : (overrideMaxHp || 3);
+        const prevHp = this.player ? Math.min(prevMaxHp, this.player.hp + 1) : prevMaxHp; // Heal +1 Heart between arenas
 
         this.timer = 60;
         this.zombies = [];
@@ -1687,21 +1956,24 @@ class Game {
             radius: 12,
             speed: 3.2,
             angle: 0,
-            hp: 3, // Section 2: 3 Hearts / Armor Plates
-            maxHp: 3,
+            hp: overrideMaxHp ? overrideMaxHp : prevHp,
+            maxHp: prevMaxHp,
             invulnTimer: 1.0,
             shieldTimer: 0,
             speedTimer: 0,
             magnetTimer: 0
         };
 
-        if (arenaNum === 1) {
+        // Cycle map layouts 1..5 even during Endless Overdrive (Arena 6+)
+        const mapLayout = ((arenaNum - 1) % 5) + 1;
+
+        if (mapLayout === 1) {
             this.bounds = { minX: 12, maxX: 948, minY: 12, maxY: 528 };
             this.fixedCrates = [
                 { x: 480, y: 420, type: 'SHOTGUN', respawnTimer: 0 },
                 { x: 480, y: 120, type: 'SPEED', respawnTimer: 0 }
             ];
-        } else if (arenaNum === 2) {
+        } else if (mapLayout === 2) {
             this.bounds = { minX: 12, maxX: 948, minY: 12, maxY: 528 };
             this.walls = [
                 { x: 0, y: 0, w: 380, h: 135 },
@@ -1714,7 +1986,7 @@ class Game {
                 { x: 220, y: 270, type: 'MAGNET', respawnTimer: 0 },
                 { x: 740, y: 270, type: 'GRENADE', respawnTimer: 0 }
             ];
-        } else if (arenaNum === 3) {
+        } else if (mapLayout === 3) {
             this.bounds = { minX: 140, maxX: 820, minY: 110, maxY: 440 };
             this.hazards = [
                 { x: 140, y: 110, w: 180, h: 130 },
@@ -1727,7 +1999,7 @@ class Game {
                 { x: 370, y: 270, type: 'SHIELD', respawnTimer: 0 },
                 { x: 590, y: 270, type: 'GRENADE', respawnTimer: 0 }
             ];
-        } else if (arenaNum === 4) {
+        } else if (mapLayout === 4) {
             this.bounds = { minX: 12, maxX: 948, minY: 140, maxY: 400 };
             this.walls = [
                 { x: 0, y: 0, w: 960, h: 135 },
@@ -1741,7 +2013,7 @@ class Game {
                 { x: 800, y: 340, type: 'RAILGUN', respawnTimer: 0 },
                 { x: 480, y: 175, type: 'SPEED', respawnTimer: 0 }
             ];
-        } else if (arenaNum === 5) {
+        } else if (mapLayout === 5) {
             this.bounds = { minX: 85, maxX: 875, minY: 55, maxY: 485 };
             this.hazards = [
                 { x: 125, y: 90, w: 710, h: 38 },
@@ -1754,6 +2026,7 @@ class Game {
                 { x: 480, y: 340, type: 'MAGNET', respawnTimer: 0 }
             ];
         }
+        this.hudCache['airdrop'] = null;
     }
 
     start() {
@@ -1768,6 +2041,7 @@ class Game {
         this.input.update(this.player, nearestTarget);
 
         if (this.input.mutePressed) this.toggleMute();
+        if (this.input.airdropPressed) this.triggerEmergencyAirdrop();
 
         sound.updateMusic(dt, this.state === 'PAUSED', this.ammo <= 5, this.state === 'PLAYING' || this.state === 'PAUSED');
 
@@ -1825,18 +2099,16 @@ class Game {
 
     damagePlayer(sourceX, sourceY) {
         if (!this.player) return;
-        // Section 2: Immune during shield, i-frames, or Boss Warning Banner
         if (this.player.shieldTimer > 0 || this.player.invulnTimer > 0 || this.bossWarningTimer > 0) {
             return;
         }
 
         this.player.hp -= 1;
-        this.player.invulnTimer = 1.0; // 1.0s invulnerability frames
+        this.player.invulnTimer = 1.0;
         sound.playPlayerHurt();
         if (StorageManager.data.settings.screenShake) this.screenShake = 14;
         this.createParticles(this.player.x, this.player.y, '#e74c3c', 14);
 
-        // Knockback away from threat
         const angle = Math.atan2(this.player.y - sourceY, this.player.x - sourceX);
         const kbX = this.player.x + Math.cos(angle) * 28;
         const kbY = this.player.y + Math.sin(angle) * 28;
@@ -1848,23 +2120,37 @@ class Game {
         }
 
         if (this.player.hp <= 0) {
+            // Check Pre-Run Auto-Inject Adrenaline Consumable
+            if (this.autoMedkitAvailable) {
+                this.autoMedkitAvailable = false;
+                this.player.hp = 2;
+                this.player.invulnTimer = 2.5;
+                this.shockwaves.push({ x: this.player.x, y: this.player.y, radius: 15, alpha: 1.0 });
+                sound.playPickup();
+                this.addFloatingText('AUTO-MEDKIT TRIGGERED!', this.player.x - 60, this.player.y - 26, '#2ecc71');
+                return;
+            }
             this.finalizeRun(false);
         } else {
             this.addFloatingText('-1 HEART!', this.player.x, this.player.y - 22, '#ff4757');
         }
     }
 
-    finalizeRun(isVictory) {
+    finalizeRun(isMilestoneVictory) {
         const isNewRecord = this.score > StorageManager.data.highScore;
         if (isNewRecord) StorageManager.data.highScore = this.score;
 
-        this.scrapEarned = Math.max(10, Math.floor(this.score / 10) + (this.kills * 2) + (this.bossesDefeated * 25));
+        const cfg = this.getThreatConfig();
+        const masteryScrapBonus = 1 + (StorageManager.data.mastery.flashlight * 0.10);
+        const baseScrap = Math.max(10, Math.floor(this.score / 12) + (this.kills * 2) + (this.bossesDefeated * 30));
+        this.scrapEarned = Math.round(baseScrap * cfg.scrapMult * masteryScrapBonus);
+
         StorageManager.data.scrap += this.scrapEarned;
         StorageManager.save();
 
         const acc = this.shotsFired > 0 ? Math.round((this.shotsHit / this.shotsFired) * 100) : 0;
 
-        if (isVictory) {
+        if (isMilestoneVictory) {
             document.getElementById('vic-new-record').classList.toggle('hidden', !isNewRecord);
             document.getElementById('vic-score').innerText = this.score;
             document.getElementById('vic-kills').innerText = this.kills;
@@ -1896,9 +2182,9 @@ class Game {
     }
 
     update(dt) {
-        const step = dt * 60; // Section 1: Frame-rate independent 60fps baseline step
+        const step = dt * 60;
+        const mapLayout = ((this.arena - 1) % 5) + 1;
 
-        // Update dt cooldowns & timers
         this.shotTimer += dt;
         this.meleeTimer += dt;
         this.grenadeTimer += dt;
@@ -1913,18 +2199,15 @@ class Game {
             this.timer -= dt;
             if (this.timer <= 0) {
                 this.timer = 0;
-                if (this.arena === 1 || this.arena === 3 || this.arena === 5) {
+                if (mapLayout === 1 || mapLayout === 3 || mapLayout === 5) {
                     this.zombies = [];
                     this.bossWarningTimer = 2.5;
                     const names = { 1: 'MUTANT RUNNER', 3: 'TOXIC SPITTER', 5: 'JUGGERNAUT TANK' };
-                    this.bossWarningText.innerText = `⚠️ ${names[this.arena]} APPROACHING ⚠️`;
+                    this.bossWarningText.innerText = `⚠️ ${names[mapLayout]} APPROACHING ⚠️`;
                     this.bossWarningEl.classList.remove('hidden');
                     sound.playBossRoar();
-                } else if (this.arena < 5) {
-                    this.setState('CLEARED');
-                    return;
                 } else {
-                    this.finalizeRun(true);
+                    this.setState('CLEARED');
                     return;
                 }
             }
@@ -1932,14 +2215,14 @@ class Game {
             this.bossWarningTimer -= dt;
             if (this.bossWarningTimer <= 0) {
                 this.bossWarningEl.classList.add('hidden');
-                this.spawnBoss(this.arena);
+                this.spawnBoss(mapLayout);
             }
         }
 
-        const heartbeatSec = Math.max(0.22, 0.8 - (this.arena * 0.1));
+        const heartbeatSec = Math.max(0.22, 0.8 - (mapLayout * 0.1));
         sound.updateHeartbeat(dt, heartbeatSec);
 
-        // Player Movement (dt-normalized)
+        // Player Movement
         const speedMult = this.player.speedTimer > 0 ? 1.5 : 1.0;
         const moveX = this.input.moveDir.x * this.player.speed * speedMult * step;
         const moveY = this.input.moveDir.y * this.player.speed * speedMult * step;
@@ -1964,7 +2247,7 @@ class Game {
         this.player.x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, this.player.x));
         this.player.y = Math.max(this.bounds.minY, Math.min(this.bounds.maxY, this.player.y));
 
-        // Environmental Hazard Check (ignored during bossWarningTimer, shield, or i-frames)
+        // Environmental Hazard Check
         for (let h of this.hazards) {
             if (this.circleBoxOverlap(this.player.x, this.player.y, this.player.radius, h)) {
                 this.damagePlayer(h.x + h.w / 2, h.y + h.h / 2);
@@ -1986,7 +2269,7 @@ class Game {
             }
         }
 
-        // Aiming & Firing / Melee / Empty Click
+        // Aiming & Firing
         if (this.input.aimDir.angle !== null) {
             this.player.angle = this.input.aimDir.angle;
         } else if (Math.hypot(this.input.aimDir.x, this.input.aimDir.y) > 0.1) {
@@ -2003,14 +2286,14 @@ class Game {
             }
         }
 
-        // Grenade Throw (strictly 1 per button press + 0.25s safety cooldown)
+        // Grenade Throw
         if (this.input.grenadePressed && this.grenades > 0 && this.grenadeTimer >= 0.25) {
             this.grenadeTimer = 0;
             this.input.grenadePressed = false;
             this.throwGrenade();
         }
 
-        // Fixed Crates Pickup (with 15s respawn timer)
+        // Fixed Crates Pickup
         for (let c of this.fixedCrates) {
             if (c.respawnTimer > 0) {
                 c.respawnTimer -= dt;
@@ -2047,24 +2330,25 @@ class Game {
             }
         }
 
-        // Wave Enemy Spawning (Section 2: Minion Runners in Arena 2, Minion Spitters in Arena 4)
+        // Wave Enemy Spawning (scaled by Threat Level & Loop Count)
         if (!this.boss && this.bossWarningTimer <= 0) {
             this.spawnTimer += dt;
-            let spawnInterval = Math.max(0.45, 1.9 - (this.arena * 0.28));
+            const cfg = this.getThreatConfig();
+            const loopScale = Math.pow(0.88, this.loopCount);
+            let spawnInterval = Math.max(0.32, (1.9 - (mapLayout * 0.28)) * cfg.spawnMult * loopScale);
             if (this.spawnTimer >= spawnInterval) {
                 this.spawnTimer = 0;
                 this.spawnZombie();
             }
         }
 
-        // Update Zombies (dt-normalized)
+        // Update Zombies
         for (let i = this.zombies.length - 1; i >= 0; i--) {
             const z = this.zombies[i];
             const angle = Math.atan2(this.player.y - z.y, this.player.x - z.x);
             z.angle = angle;
             z.animTimer += dt * (z.type === 'RUNNER_MINION' ? 14 : 8);
 
-            // Minion Spitter ranged shot
             if (z.type === 'SPITTER_MINION') {
                 z.spitCooldown -= dt;
                 const dist = Math.hypot(this.player.x - z.x, this.player.y - z.y);
@@ -2118,7 +2402,7 @@ class Game {
             }
         }
 
-        // Update Bullets (Section 1: dt-normalized velocity + segment-to-circle anti-tunneling)
+        // Update Bullets
         for (let i = this.bullets.length - 1; i >= 0; i--) {
             const b = this.bullets[i];
             b.prevX = b.x;
@@ -2140,7 +2424,6 @@ class Game {
 
             let bulletConsumed = false;
 
-            // Bullet vs Boss (Segment-to-circle)
             if (this.boss && this.boss.hp > 0 && !b.hitIds.has('BOSS')) {
                 if (this.segmentCircleOverlap(b.prevX, b.prevY, b.x, b.y, this.boss.x, this.boss.y, this.boss.radius + 4)) {
                     b.hitIds.add('BOSS');
@@ -2156,7 +2439,6 @@ class Game {
             }
             if (bulletConsumed) continue;
 
-            // Bullet vs Zombies (Segment-to-circle)
             for (let j = this.zombies.length - 1; j >= 0; j--) {
                 const z = this.zombies[j];
                 if (b.hitIds.has(z)) continue;
@@ -2182,7 +2464,8 @@ class Game {
             }
         }
 
-        // Update Grenades
+        // Update Grenades (Blast radius boosted by Grenade Mastery)
+        const blastRadius = 105 * (1 + StorageManager.data.mastery.grenade * 0.10);
         for (let i = this.grenadeObjs.length - 1; i >= 0; i--) {
             const g = this.grenadeObjs[i];
             g.fuse -= dt;
@@ -2196,12 +2479,12 @@ class Game {
                 g.travel -= move;
             }
             if (g.fuse <= 0) {
-                this.triggerExplosion(g.x, g.y, 105, 3);
+                this.triggerExplosion(g.x, g.y, blastRadius, 3);
                 this.grenadeObjs.splice(i, 1);
             }
         }
 
-        // Section 1: Single-Hit Explosions using hitEntities Set
+        // Single-Hit Explosions
         for (let i = this.explosions.length - 1; i >= 0; i--) {
             const ex = this.explosions[i];
             ex.alpha -= dt * 2.5;
@@ -2228,7 +2511,8 @@ class Game {
             }
         }
 
-        // Update Drops (with Magnet pull & expiration)
+        // Update Drops (Magnet range scaled by Flashlight Mastery)
+        const passiveMagnetRadius = StorageManager.data.mastery.flashlight * 35;
         for (let i = this.drops.length - 1; i >= 0; i--) {
             const d = this.drops[i];
             d.life -= dt;
@@ -2236,12 +2520,13 @@ class Game {
                 this.drops.splice(i, 1);
                 continue;
             }
-            if (this.player.magnetTimer > 0) {
+            const dist = Math.hypot(this.player.x - d.x, this.player.y - d.y);
+            if (this.player.magnetTimer > 0 || (passiveMagnetRadius > 0 && dist < passiveMagnetRadius)) {
                 const ang = Math.atan2(this.player.y - d.y, this.player.x - d.x);
                 d.x += Math.cos(ang) * 4.5 * step;
                 d.y += Math.sin(ang) * 4.5 * step;
             }
-            if (Math.hypot(this.player.x - d.x, this.player.y - d.y) < this.player.radius + 12) {
+            if (dist < this.player.radius + 12) {
                 this.ammo += d.amount;
                 sound.playPickup();
                 this.addFloatingText(`+${d.amount} AMMO`, d.x, d.y, '#f1c40f');
@@ -2249,7 +2534,7 @@ class Game {
             }
         }
 
-        // Particles, Floating Texts & Shockwaves (dt-normalized)
+        // Particles, Floating Texts & Shockwaves
         for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
             p.x += p.vx * step;
@@ -2278,7 +2563,6 @@ class Game {
     handleFireAction() {
         const hasSpecial = this.weaponType !== 'PISTOL' && this.specialAmmo > 0;
         if (!hasSpecial && this.ammo <= 0) {
-            // Section 2: Play empty click when melee is on cooldown, otherwise perform melee shove
             if (this.meleeTimer >= this.getMeleeCooldown()) {
                 this.meleeTimer = 0;
                 this.performMeleeStrike();
@@ -2308,7 +2592,7 @@ class Game {
                     this.bullets.push({
                         x: startX, y: startY, prevX: startX, prevY: startY,
                         vx: Math.cos(spreadAngle) * 13, vy: Math.sin(spreadAngle) * 13,
-                        life: 0.45, damage: 1.2, isRailgun: false, pierce: 0, hitIds: new Set()
+                        life: 0.45, damage: 1.35, isRailgun: false, pierce: 0, hitIds: new Set()
                     });
                 }
             } else if (this.weaponType === 'RAILGUN') {
@@ -2316,7 +2600,7 @@ class Game {
                 this.bullets.push({
                     x: startX, y: startY, prevX: startX, prevY: startY,
                     vx: Math.cos(this.player.angle) * 22, vy: Math.sin(this.player.angle) * 22,
-                    life: 1.0, damage: 3.5, isRailgun: true, pierce: 3, hitIds: new Set()
+                    life: 1.0, damage: 4.0, isRailgun: true, pierce: 3, hitIds: new Set()
                 });
             } else if (this.weaponType === 'MACHINEGUN') {
                 const jitter = (Math.random() - 0.5) * 0.14;
@@ -2325,7 +2609,7 @@ class Game {
                 this.bullets.push({
                     x: startX, y: startY, prevX: startX, prevY: startY,
                     vx: Math.cos(ang) * 14, vy: Math.sin(ang) * 14,
-                    life: 1.2, damage: 1.0, isRailgun: false, pierce: 0, hitIds: new Set()
+                    life: 1.2, damage: 1.15, isRailgun: false, pierce: 0, hitIds: new Set()
                 });
             }
 
@@ -2350,16 +2634,17 @@ class Game {
         const reach = 48;
         const hitX = this.player.x + Math.cos(this.player.angle) * 26;
         const hitY = this.player.y + Math.sin(this.player.angle) * 26;
+        const meleeDmg = 1.5 * (1 + StorageManager.data.mastery.melee * 0.15);
         this.createParticles(hitX, hitY, '#ffffff', 6);
 
         for (let i = this.zombies.length - 1; i >= 0; i--) {
             const z = this.zombies[i];
             if (Math.hypot(z.x - hitX, z.y - hitY) <= reach) {
-                z.hp -= 1.5;
+                z.hp -= meleeDmg;
                 z.hitFlash = 0.12;
                 const pushAng = Math.atan2(z.y - this.player.y, z.x - this.player.x);
-                const px = z.x + Math.cos(pushAng) * 32;
-                const py = z.y + Math.sin(pushAng) * 32;
+                const px = z.x + Math.cos(pushAng) * 34;
+                const py = z.y + Math.sin(pushAng) * 34;
                 if (!this.checkWallCollision(px, py, z.radius)) { z.x = px; z.y = py; }
                 if (z.hp <= 0) this.killZombie(i, true);
             }
@@ -2367,7 +2652,7 @@ class Game {
 
         if (this.boss && this.boss.hp > 0) {
             if (Math.hypot(this.boss.x - hitX, this.boss.y - hitY) <= reach + this.boss.radius) {
-                this.damageBoss(1.0, this.boss.x, this.boss.y, false);
+                this.damageBoss(meleeDmg * 0.8, this.boss.x, this.boss.y, false);
             }
         }
     }
@@ -2396,7 +2681,7 @@ class Game {
             radius: radius,
             damage: damage,
             alpha: 1.0,
-            hitEntities: new Set() // Section 1: Prevents multi-frame damage bug
+            hitEntities: new Set()
         });
     }
 
@@ -2404,7 +2689,8 @@ class Game {
         const z = this.zombies[index];
         this.kills++;
         if (isMelee) this.meleeKills++;
-        this.addScore(isMelee ? 15 : 10);
+        const basePts = isMelee ? 15 : 10;
+        this.addScore(Math.round(basePts * this.getScoreMultiplier()));
         sound.playGroan();
         if (StorageManager.data.settings.screenShake) this.screenShake = 6;
         this.spawnAmmoDrop(z.x, z.y);
@@ -2413,14 +2699,15 @@ class Game {
     }
 
     spawnZombie() {
+        const mapLayout = ((this.arena - 1) % 5) + 1;
         let x, y;
-        if (this.arena === 3) {
+        if (mapLayout === 3) {
             x = 420 + Math.random() * 120;
             y = Math.random() < 0.5 ? 115 : 435;
-        } else if (this.arena === 4) {
+        } else if (mapLayout === 4) {
             x = Math.random() < 0.5 ? 18 : 942;
             y = 155 + Math.random() * 230;
-        } else if (this.arena === 5) {
+        } else if (mapLayout === 5) {
             x = Math.random() < 0.5 ? 92 : 868;
             y = Math.random() < 0.5 ? 160 : 380;
         } else {
@@ -2433,22 +2720,28 @@ class Game {
             }
         }
 
-        // Section 2: Enemy variety during 60s waves (Runner minions in Arena 2+, Spitter minions in Arena 4+)
+        const cfg = this.getThreatConfig();
+        const loopHpBonus = this.loopCount * 1;
+        const loopSpeedBonus = Math.min(0.6, this.loopCount * 0.12);
+
+        // Dynamic late-arena HP scaling: Walkers in Arena 4-5 gain +1 base HP
+        const arenaWalkerBonus = mapLayout >= 4 ? 1 : 0;
+
         let type = 'WALKER';
-        let speed = 1.0 + (this.arena * 0.22) + Math.random() * 0.35;
-        let hp = 2;
+        let speed = (1.0 + (mapLayout * 0.22) + Math.random() * 0.35 + loopSpeedBonus) * cfg.speedMult;
+        let hp = Math.ceil((2 + arenaWalkerBonus + loopHpBonus) * cfg.hpMult);
         let radius = 14;
 
         const roll = Math.random();
-        if (this.arena >= 2 && roll < 0.25) {
+        if (mapLayout >= 2 && roll < 0.25) {
             type = 'RUNNER_MINION';
-            speed = 2.1 + Math.random() * 0.3;
-            hp = 1;
+            speed = (2.1 + Math.random() * 0.3 + loopSpeedBonus) * cfg.speedMult;
+            hp = Math.ceil((1 + Math.floor(this.loopCount / 2)) * cfg.hpMult);
             radius = 12;
-        } else if (this.arena >= 4 && roll >= 0.25 && roll < 0.45) {
+        } else if (mapLayout >= 4 && roll >= 0.25 && roll < 0.45) {
             type = 'SPITTER_MINION';
-            speed = 0.95;
-            hp = 2;
+            speed = (0.95 + loopSpeedBonus * 0.5) * cfg.speedMult;
+            hp = Math.ceil((2 + loopHpBonus) * cfg.hpMult);
             radius = 14;
         }
 
@@ -2459,34 +2752,41 @@ class Game {
         });
     }
 
-    spawnBoss(arenaNum) {
+    spawnBoss(mapLayout) {
         const spawnX = this.width / 2;
         const spawnY = this.bounds.minY + 30;
         if (Math.hypot(this.player.x - spawnX, this.player.y - spawnY) < 120) {
             this.player.y = this.bounds.maxY - 60;
         }
 
-        if (arenaNum === 1) {
+        const cfg = this.getThreatConfig();
+        const loopBossMult = 1 + (this.loopCount * 0.45);
+        const totalBossHpMult = cfg.hpMult * loopBossMult;
+
+        if (mapLayout === 1) {
+            const hp = Math.round(45 * totalBossHpMult);
             this.boss = {
-                type: 'RUNNER', name: 'MUTANT RUNNER',
+                type: 'RUNNER', name: this.loopCount > 0 ? `ALPHA RUNNER (L${this.loopCount})` : 'MUTANT RUNNER',
                 x: spawnX, y: spawnY, radius: 22,
-                hp: 45, maxHp: 45, speed: 2.2,
+                hp: hp, maxHp: hp, speed: 2.2 * cfg.speedMult,
                 angle: 0, animTimer: 0, hitFlash: 0,
                 phaseTimer: 0, isFatigued: false, enraged: false
             };
-        } else if (arenaNum === 3) {
+        } else if (mapLayout === 3) {
+            const hp = Math.round(75 * totalBossHpMult);
             this.boss = {
-                type: 'SPITTER', name: 'TOXIC SPITTER',
+                type: 'SPITTER', name: this.loopCount > 0 ? `BROOD SPITTER (L${this.loopCount})` : 'TOXIC SPITTER',
                 x: spawnX, y: spawnY, radius: 26,
-                hp: 75, maxHp: 75, speed: 1.35,
+                hp: hp, maxHp: hp, speed: 1.35 * cfg.speedMult,
                 angle: 0, animTimer: 0, hitFlash: 0,
                 spitTimer: 1.8, enraged: false
             };
-        } else if (arenaNum === 5) {
+        } else if (mapLayout === 5) {
+            const hp = Math.round(130 * totalBossHpMult);
             this.boss = {
-                type: 'TANK', name: 'JUGGERNAUT TANK',
+                type: 'TANK', name: this.loopCount > 0 ? `OMEGA TANK (L${this.loopCount})` : 'JUGGERNAUT TANK',
                 x: spawnX, y: spawnY, radius: 32,
-                hp: 130, maxHp: 130, speed: 1.15,
+                hp: hp, maxHp: hp, speed: 1.15 * cfg.speedMult,
                 angle: 0, animTimer: 0, hitFlash: 0,
                 slamTimer: 3.5, enraged: false
             };
@@ -2542,7 +2842,7 @@ class Game {
             b.slamTimer -= dt;
             if (b.slamTimer <= 0) {
                 b.slamTimer = b.enraged ? 3.2 : 4.5;
-                sound.playTankSlam(); // Section 4: Dedicated Tank slam audio
+                sound.playTankSlam();
                 if (StorageManager.data.settings.screenShake) this.screenShake = 16;
                 this.shockwaves.push({ x: b.x, y: b.y, radius: 20, alpha: 1.0 });
                 if (Math.hypot(this.player.x - b.x, this.player.y - b.y) < 125) {
@@ -2567,8 +2867,8 @@ class Game {
         this.boss.hitFlash = 0.1;
         this.createParticles(hitX, hitY, isRailgun ? '#00f0ff' : '#ff4757', 6);
 
-        // Section 4: Boss roar phase cue at 50% HP
-        if (!this.boss.enraged && this.boss.hp <= this.boss.maxHp * 0.5 && this.boss.hp > 0) {
+        const enrageRatio = this.getThreatConfig().bossEnrageThreshold;
+        if (!this.boss.enraged && this.boss.hp <= this.boss.maxHp * enrageRatio && this.boss.hp > 0) {
             this.boss.enraged = true;
             sound.playBossRoar();
             this.addFloatingText('BOSS ENRAGED!', this.boss.x, this.boss.y - 30, '#ff4757');
@@ -2578,16 +2878,17 @@ class Game {
 
         if (this.boss.hp <= 0) {
             this.bossesDefeated++;
-            this.addScore(250 * this.arena);
+            this.addScore(Math.round(250 * this.arena * this.getScoreMultiplier()));
             sound.playExplosion();
             if (StorageManager.data.settings.screenShake) this.screenShake = 20;
             this.createParticles(this.boss.x, this.boss.y, '#9b59b6', 30);
             if (this.boss.type === 'SPITTER') {
                 this.acidPuddles.push({ x: this.boss.x, y: this.boss.y, radius: 42, life: 8.0 });
             }
+            const mapLayout = ((this.arena - 1) % 5) + 1;
             this.boss = null;
             this.bossHud.classList.add('hidden');
-            if (this.arena < 5) {
+            if (mapLayout < 5) {
                 this.setState('CLEARED');
             } else {
                 this.finalizeRun(true);
@@ -2602,8 +2903,9 @@ class Game {
     }
 
     spawnAmmoDrop(x, y) {
+        const mapLayout = ((this.arena - 1) % 5) + 1;
         let amount = Math.floor(Math.random() * 3) + 1;
-        if (this.arena >= 4 && Math.random() < 0.4) amount = 1;
+        if (mapLayout >= 4 && Math.random() < 0.45) amount = 1;
         this.drops.push({ x, y, amount, life: 4.0 });
     }
 
@@ -2646,7 +2948,6 @@ class Game {
         return (dx * dx + dy * dy) < (r * r);
     }
 
-    // Section 1: Line-segment-to-circle collision check to prevent Railgun tunneling
     segmentCircleOverlap(x1, y1, x2, y2, cx, cy, r) {
         const dx = x2 - x1;
         const dy = y2 - y1;
@@ -2659,7 +2960,6 @@ class Game {
         return Math.hypot(cx - projX, cy - projY) <= r;
     }
 
-    // Section 1: Cached HUD DOM updates (prevents layout thrashing)
     setHudText(key, el, val) {
         if (this.hudCache[key] !== val) {
             this.hudCache[key] = val;
@@ -2675,23 +2975,34 @@ class Game {
         this.setHudText('weapon', this.hudWeapon, wepLabel);
         this.setHudText('ammo', this.hudAmmo, this.ammo);
         this.setHudText('gren', this.hudGrenades, this.grenades);
-        this.setHudText('arena', this.hudArena, this.arena);
+        this.setHudText('arena', this.hudArena, this.loopCount > 0 ? `${this.arena}` : `${this.arena} / 5`);
+        this.setHudText('loopTag', this.hudLoopTag, this.loopCount > 0 ? `[LOOP ${this.loopCount}]` : '');
         this.setHudText('timer', this.hudTimer, Math.ceil(this.timer));
         this.setHudText('score', this.hudScore, this.score);
+        this.setHudText('mult', this.hudMult, `${this.getScoreMultiplier().toFixed(2)}x`);
         this.setHudText('kills', this.hudKills, this.kills);
+        this.setHudText('scrap', this.hudScrap, StorageManager.data.scrap);
 
         const buffs = [];
+        if (this.autoMedkitAvailable) buffs.push('MEDKIT READY');
         if (this.player.shieldTimer > 0) buffs.push(`SHIELD ${this.player.shieldTimer.toFixed(1)}s`);
         if (this.player.speedTimer > 0) buffs.push(`SPEED ${this.player.speedTimer.toFixed(1)}s`);
         if (this.player.magnetTimer > 0) buffs.push(`MAGNET ${this.player.magnetTimer.toFixed(1)}s`);
         this.setHudText('buff', this.hudBuff, buffs.join(' | '));
 
-        const muteLabel = StorageManager.data.settings.muted ? '🔇 UNMUTE [M]' : '🔊 MUTE [M]';
+        const canDrop = !this.airdropUsedThisArena && StorageManager.data.scrap >= 75;
+        const dropKey = `${canDrop}_${this.airdropUsedThisArena}`;
+        if (this.hudCache['airdrop'] !== dropKey) {
+            this.hudCache['airdrop'] = dropKey;
+            this.hudAirdropBtn.disabled = !canDrop;
+            this.hudAirdropBtn.innerText = this.airdropUsedThisArena ? '📦 USED' : '📦 DROP 75⚙️ [B]';
+        }
+
+        const muteLabel = StorageManager.data.settings.muted ? '🔇 [M]' : '🔊 [M]';
         this.setHudText('mute', this.hudMuteBtn, muteLabel);
     }
 
     drawPlayerSprite(x, y, angle, scale = 2) {
-        // Blink during i-frames
         if (this.player.invulnTimer > 0 && Math.floor(this.player.invulnTimer * 16) % 2 === 0) return;
 
         this.ctx.imageSmoothingEnabled = false;
@@ -2717,7 +3028,6 @@ class Game {
             this.ctx.restore();
         }
 
-        // Active Shield Ring
         if (this.player.shieldTimer > 0) {
             this.ctx.save();
             this.ctx.strokeStyle = '#f1c40f';
@@ -2731,6 +3041,7 @@ class Game {
 
     render(dt) {
         const nowSec = performance.now() / 1000;
+        const mapLayout = ((this.arena - 1) % 5) + 1;
         this.ctx.save();
 
         if (this.screenShake > 0 && StorageManager.data.settings.screenShake) {
@@ -2739,8 +3050,7 @@ class Game {
             this.ctx.translate(rx, ry);
         }
 
-        // Background Arena Map or Fallback Grid
-        const bg = this.arenaBgs[this.arena];
+        const bg = this.arenaBgs[mapLayout];
         if (bg && bg.loaded) {
             this.ctx.drawImage(bg, 0, 0, this.width, this.height);
         } else {
@@ -2756,7 +3066,6 @@ class Game {
             }
         }
 
-        // Acid Puddles
         for (let ap of this.acidPuddles) {
             if (this.acidPuddleImg.loaded) {
                 this.ctx.drawImage(this.acidPuddleImg, ap.x - ap.radius, ap.y - ap.radius, ap.radius * 2, ap.radius * 2);
@@ -2768,7 +3077,6 @@ class Game {
             }
         }
 
-        // Section 3: Fixed Crates with Pulsing Ground Ring (respawns every 15s)
         const pulseRing = 16 + Math.sin(nowSec * 5) * 4;
         for (let c of this.fixedCrates) {
             if (c.respawnTimer > 0) continue;
@@ -2790,7 +3098,6 @@ class Game {
             this.ctx.fillText(c.type[0], c.x - 3, c.y + 4);
         }
 
-        // Section 3: Ammo Drops with Shimmer Ring & Final 1.0s Rapid Blink
         for (let d of this.drops) {
             if (d.life <= 1.0 && Math.floor(d.life * 14) % 2 === 0) continue;
             this.ctx.strokeStyle = 'rgba(241, 196, 15, 0.55)';
@@ -2808,7 +3115,6 @@ class Game {
             this.ctx.fillText(`+${d.amount}`, d.x - 7, d.y - 9);
         }
 
-        // Zombies (Walkers, Runner Minions, Spitter Minions)
         for (let z of this.zombies) {
             const dir = (Math.round(z.angle / (Math.PI / 4)) + 2 + 8) % 8;
             const frame = Math.floor(z.animTimer) % 4;
@@ -2827,7 +3133,6 @@ class Game {
             }
         }
 
-        // Boss Rendering
         if (this.boss) {
             const b = this.boss;
             this.ctx.save();
@@ -2851,7 +3156,6 @@ class Game {
             this.ctx.restore();
         }
 
-        // Section 3: Telegraphed Acid Reticles & Lobbed Projectiles
         for (let ap of this.acidProjectiles) {
             const retPulse = 14 + Math.sin(nowSec * 18) * 5;
             this.ctx.strokeStyle = 'rgba(231, 76, 60, 0.85)';
@@ -2867,7 +3171,6 @@ class Game {
             this.ctx.fill();
         }
 
-        // Bullets (Glowing Blue Laser Beam for Railgun)
         for (let b of this.bullets) {
             if (b.isRailgun) {
                 this.ctx.save();
@@ -2893,7 +3196,6 @@ class Game {
             }
         }
 
-        // Grenades, Explosions & Shockwaves
         for (let g of this.grenadeObjs) {
             this.ctx.fillStyle = Math.floor(g.fuse * 12) % 2 === 0 ? '#e74c3c' : '#2ecc71';
             this.ctx.beginPath();
@@ -2920,12 +3222,10 @@ class Game {
             this.ctx.restore();
         }
 
-        // Player
         if (this.player) {
             this.drawPlayerSprite(this.player.x, this.player.y, this.player.angle, 2);
         }
 
-        // Particles & Floating Texts
         for (let p of this.particles) {
             this.ctx.save();
             this.ctx.globalAlpha = p.alpha;
@@ -2942,11 +3242,11 @@ class Game {
             this.ctx.restore();
         }
 
-        // Section 3: Dynamic Directional Flashlight Cone + Ambient Body Circle
+        // Dynamic Directional Flashlight Cone
         if (this.state === 'PLAYING' && this.player) {
             const rangeMult = 1 + (StorageManager.data.upgrades.flashlight * 0.15) + (this.player.speedTimer > 0 ? 0.2 : 0);
             const coneDist = 340 * rangeMult;
-            const spread = 0.52; // ~60-degree flashlight cone
+            const spread = 0.52;
 
             this.dCtx.clearRect(0, 0, this.width, this.height);
             this.dCtx.fillStyle = 'rgba(5, 5, 5, 0.90)';
@@ -2955,7 +3255,6 @@ class Game {
             this.dCtx.save();
             this.dCtx.globalCompositeOperation = 'destination-out';
 
-            // 1. Ambient close-range circle around survivor
             const ambGrad = this.dCtx.createRadialGradient(this.player.x, this.player.y, 15, this.player.x, this.player.y, 95 * rangeMult);
             ambGrad.addColorStop(0, 'rgba(0,0,0,1)');
             ambGrad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -2964,7 +3263,6 @@ class Game {
             this.dCtx.arc(this.player.x, this.player.y, 95 * rangeMult, 0, Math.PI * 2);
             this.dCtx.fill();
 
-            // 2. Directional Flashlight Cone aimed at player.angle
             const coneGrad = this.dCtx.createRadialGradient(this.player.x, this.player.y, 10, this.player.x, this.player.y, coneDist);
             coneGrad.addColorStop(0, 'rgba(0,0,0,1)');
             coneGrad.addColorStop(0.75, 'rgba(0,0,0,0.75)');
@@ -2980,7 +3278,6 @@ class Game {
             this.ctx.drawImage(this.darkCanvas, 0, 0);
         }
 
-        // Low Ammo Pulse
         if (this.state === 'PLAYING' && this.ammo <= 5) {
             this.ctx.save();
             const pulse = (Math.sin(this.lowAmmoPulseTimer) + 1) * 0.16;
