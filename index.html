@@ -11,6 +11,7 @@
             padding: 0;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
         body, html {
             width: 100%;
@@ -41,6 +42,7 @@
             height: 100%;
             background-color: #141414;
             cursor: crosshair;
+            touch-action: none;
         }
         /* Fullscreen UI Overlays */
         .overlay {
@@ -118,6 +120,7 @@
             border-radius: 4px;
             transition: transform 0.1s, background 0.15s;
             letter-spacing: 1px;
+            touch-action: manipulation;
         }
         .menu-btn:hover {
             background: #2ecc71;
@@ -171,6 +174,7 @@
             font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
+            touch-action: manipulation;
         }
         .threat-btn.active {
             border-color: #e74c3c;
@@ -262,7 +266,7 @@
             justify-content: space-between;
             align-items: flex-start;
             pointer-events: none;
-            z-index: 10;
+            z-index: 15;
             font-weight: bold;
             font-size: clamp(12px, 1.4vw, 16px);
             text-shadow: 2px 2px 4px #000;
@@ -287,10 +291,10 @@
             pointer-events: auto;
         }
         .hud-mini-btn {
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.75);
             border: 1px solid rgba(255, 255, 255, 0.35);
             color: #fff;
-            padding: 4px 9px;
+            padding: 5px 10px;
             font-family: inherit;
             font-size: 11px;
             font-weight: bold;
@@ -1098,9 +1102,11 @@ class InputManager {
         window.addEventListener('mousemove', (e) => {
             if (!this.canvas || this.isTouchDevice) return;
             const rect = this.canvas.getBoundingClientRect();
-            this.mousePos.x = (e.clientX - rect.left) * (this.canvas.width / rect.width);
-            this.mousePos.y = (e.clientY - rect.top) * (this.canvas.height / rect.height);
-            this.usingMouse = true;
+            if (rect.width > 0 && rect.height > 0) {
+                this.mousePos.x = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+                this.mousePos.y = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+                this.usingMouse = true;
+            }
         }, false);
 
         window.addEventListener('mousedown', (e) => {
@@ -1467,10 +1473,24 @@ class Game {
             VICTORY: document.getElementById('screen-victory')
         };
 
+        // Helper for reliable mouse, touch, and keyboard activation on UI buttons
+        const bindAction = (el, callback) => {
+            if (!el) return;
+            el.addEventListener('click', (e) => {
+                sound.unlockAudio();
+                callback(e);
+            });
+            el.addEventListener('touchend', (e) => {
+                if (el.disabled) return;
+                e.preventDefault();
+                sound.unlockAudio();
+                callback(e);
+            }, { passive: false });
+        };
+
         // Threat Level Selector
         document.querySelectorAll('.threat-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                sound.unlockAudio();
+            bindAction(btn, () => {
                 StorageManager.data.threatLevel = btn.dataset.threat;
                 StorageManager.save();
                 this.refreshTitleUI();
@@ -1478,40 +1498,36 @@ class Game {
         });
 
         // Title & Navigation Buttons
-        document.getElementById('start-btn').addEventListener('click', () => {
-            sound.unlockAudio();
+        bindAction(document.getElementById('start-btn'), () => {
             this.resetGame();
             this.setState('PLAYING');
         });
-        document.getElementById('open-shop-btn').addEventListener('click', () => {
-            sound.unlockAudio();
+        bindAction(document.getElementById('open-shop-btn'), () => {
             this.renderShopUI();
             this.setState('SHOP');
         });
-        document.getElementById('close-shop-btn').addEventListener('click', () => {
+        bindAction(document.getElementById('close-shop-btn'), () => {
             this.refreshTitleUI();
             this.setState('TITLE');
         });
-        document.getElementById('open-settings-btn').addEventListener('click', () => {
-            sound.unlockAudio();
+        bindAction(document.getElementById('open-settings-btn'), () => {
             this.syncSettingsUI();
             this.setState('SETTINGS');
         });
-        document.getElementById('close-settings-btn').addEventListener('click', () => {
+        bindAction(document.getElementById('close-settings-btn'), () => {
             StorageManager.save();
             this.setState('TITLE');
         });
 
         // In-Run Emergency Airdrop, Mute & Pause Buttons (Touch & Click friendly)
-        this.hudAirdropBtn.addEventListener('click', () => {
+        bindAction(this.hudAirdropBtn, () => {
             this.triggerEmergencyAirdrop();
         });
-        this.hudMuteBtn.addEventListener('click', () => {
+        bindAction(this.hudMuteBtn, () => {
             this.toggleMute();
         });
-        this.hudPauseBtn.addEventListener('click', () => {
+        bindAction(this.hudPauseBtn, () => {
             if (this.state === 'PLAYING') {
-                sound.unlockAudio();
                 this.setState('PAUSED');
             }
         });
@@ -1524,14 +1540,14 @@ class Game {
         });
 
         // Pause Buttons
-        document.getElementById('resume-btn').addEventListener('click', () => this.setState('PLAYING'));
-        document.getElementById('quit-title-btn').addEventListener('click', () => {
+        bindAction(document.getElementById('resume-btn'), () => this.setState('PLAYING'));
+        bindAction(document.getElementById('quit-title-btn'), () => {
             this.refreshTitleUI();
             this.setState('TITLE');
         });
 
         // Arena Cleared Buttons
-        document.getElementById('next-arena-btn').addEventListener('click', () => {
+        bindAction(document.getElementById('next-arena-btn'), () => {
             AdBridge.showInterstitial(() => {
                 this.loadArena(this.arena + 1);
                 this.setState('PLAYING');
@@ -1539,7 +1555,7 @@ class Game {
         });
 
         // Endless Overdrive Loop Button
-        document.getElementById('endless-loop-btn').addEventListener('click', () => {
+        bindAction(document.getElementById('endless-loop-btn'), () => {
             AdBridge.showInterstitial(() => {
                 this.loopCount++;
                 this.loadArena(this.arena + 1);
@@ -1549,28 +1565,28 @@ class Game {
         });
 
         // Rewarded Ad: Supply Drop
-        document.getElementById('title-supply-btn').addEventListener('click', (e) => {
-            sound.unlockAudio();
+        const titleSupplyBtn = document.getElementById('title-supply-btn');
+        bindAction(titleSupplyBtn, () => {
             AdBridge.showRewarded('supply_drop_title', () => {
                 this.pendingSupplyDrop = true;
-                e.target.innerText = '✓ SUPPLY DROP READY!';
-                e.target.disabled = true;
+                titleSupplyBtn.innerText = '✓ SUPPLY DROP READY!';
+                titleSupplyBtn.disabled = true;
             });
         });
-        document.getElementById('cleared-supply-btn').addEventListener('click', (e) => {
-            sound.unlockAudio();
+
+        const clearedSupplyBtn = document.getElementById('cleared-supply-btn');
+        bindAction(clearedSupplyBtn, () => {
             AdBridge.showRewarded('supply_drop_cleared', () => {
                 this.weaponType = 'SHOTGUN';
                 this.specialAmmo = 10;
                 this.grenades = Math.min(this.getMaxGrenades(), this.grenades + 1);
-                e.target.innerText = '✓ SUPPLY DROP EQUIPPED!';
-                e.target.disabled = true;
+                clearedSupplyBtn.innerText = '✓ SUPPLY DROP EQUIPPED!';
+                clearedSupplyBtn.disabled = true;
             });
         });
 
         // Rewarded Ad: Second Wind Revive
-        document.getElementById('revive-btn').addEventListener('click', () => {
-            sound.unlockAudio();
+        bindAction(document.getElementById('revive-btn'), () => {
             AdBridge.showRewarded('second_wind', () => {
                 this.revivedThisRun = true;
                 this.player.hp = this.player.maxHp;
@@ -1585,8 +1601,8 @@ class Game {
 
         // 2x Scrap Earned Buttons
         const handleDoubleScrap = (btnId, spanId) => {
-            document.getElementById(btnId).addEventListener('click', (e) => {
-                sound.unlockAudio();
+            const btn = document.getElementById(btnId);
+            bindAction(btn, () => {
                 if (this.doubleScrapClaimed) return;
                 this.doubleScrapClaimed = true;
                 AdBridge.showRewarded('double_scrap', () => {
@@ -1594,8 +1610,8 @@ class Game {
                     this.scrapEarned *= 2;
                     StorageManager.save();
                     document.getElementById(spanId).innerText = this.scrapEarned;
-                    e.target.innerText = '✓ 2X SCRAP CLAIMED!';
-                    e.target.disabled = true;
+                    btn.innerText = '✓ 2X SCRAP CLAIMED!';
+                    btn.disabled = true;
                 });
             });
         };
@@ -1603,11 +1619,11 @@ class Game {
         handleDoubleScrap('vic-double-scrap-btn', 'vic-scrap');
 
         // Restart & Share Buttons
-        document.getElementById('restart-go-btn').addEventListener('click', () => {
+        bindAction(document.getElementById('restart-go-btn'), () => {
             this.resetGame();
             this.setState('PLAYING');
         });
-        document.getElementById('restart-vic-btn').addEventListener('click', () => {
+        bindAction(document.getElementById('restart-vic-btn'), () => {
             this.resetGame();
             this.setState('PLAYING');
         });
@@ -1615,11 +1631,10 @@ class Game {
         const shareHandler = () => {
             const text = `🧟 I survived to Arena ${this.arena} (${StorageManager.data.threatLevel}) in IKARI ZOMBIES with ${this.score} pts and ${this.kills} kills!`;
             if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-            alert('Score copied to clipboard:
-' + text);
+            alert('Score copied to clipboard:\n' + text);
         };
-        document.getElementById('share-go-btn').addEventListener('click', shareHandler);
-        document.getElementById('share-vic-btn').addEventListener('click', shareHandler);
+        bindAction(document.getElementById('share-go-btn'), shareHandler);
+        bindAction(document.getElementById('share-vic-btn'), shareHandler);
 
         // Bind Settings Controls
         const bindSlider = (id, pauseId, valId, pauseValId, key) => {
@@ -1798,7 +1813,7 @@ class Game {
             if (!maxed) {
                 card.innerHTML = `
                     <label>${item.name} <span>Lv ${lvl}/${item.max}</span></label>
-                    <button class="menu-btn" ${StorageManager.data.scrap < cost ? 'disabled' : ''}>
+                    <button type="button" class="menu-btn" ${StorageManager.data.scrap < cost ? 'disabled' : ''}>
                         UPGRADE (${cost} ⚙️)
                     </button>
                 `;
@@ -1815,7 +1830,7 @@ class Game {
                 card.style.borderColor = '#f1c40f';
                 card.innerHTML = `
                     <label style="color:#f1c40f;">${item.masteryName} <span>Rank ${mLvl}</span></label>
-                    <button class="menu-btn ad-btn" ${StorageManager.data.scrap < cost ? 'disabled' : ''}>
+                    <button type="button" class="menu-btn ad-btn" ${StorageManager.data.scrap < cost ? 'disabled' : ''}>
                         OVERCLOCK (${cost} ⚙️)
                     </button>
                 `;
@@ -1848,7 +1863,7 @@ class Game {
             card.innerHTML = `
                 <label>${con.name} <span style="color:${isEquipped ? '#2ecc71' : '#95a5a6'};">${isEquipped ? 'EQUIPPED' : `${con.cost} ⚙️`}</span></label>
                 <div class="sub">${con.desc}</div>
-                <button class="menu-btn ${isEquipped ? 'secondary' : ''}" ${!isEquipped && StorageManager.data.scrap < con.cost ? 'disabled' : ''}>
+                <button type="button" class="menu-btn ${isEquipped ? 'secondary' : ''}" ${!isEquipped && StorageManager.data.scrap < con.cost ? 'disabled' : ''}>
                     ${isEquipped ? '✓ EQUIPPED FOR NEXT RUN' : `BUY & EQUIP (${con.cost} ⚙️)`}
                 </button>
             `;
@@ -1875,6 +1890,7 @@ class Game {
 
     setState(newState) {
         this.state = newState;
+        this.input.mouseDown = false;
         Object.values(this.screens).forEach(s => s.classList.add('hidden'));
         this.hud.classList.add('hidden');
         this.bossHud.classList.add('hidden');
@@ -1888,6 +1904,9 @@ class Game {
             this.hud.classList.remove('hidden');
             if (this.boss) this.bossHud.classList.remove('hidden');
             if (this.bossWarningTimer > 0) this.bossWarningEl.classList.remove('hidden');
+            if (document.activeElement && document.activeElement !== this.canvas) {
+                document.activeElement.blur();
+            }
             this.canvas.focus();
         } else if (newState === 'PAUSED') {
             this.syncSettingsUI();
@@ -2028,6 +2047,7 @@ class Game {
             this.hazards = [
                 { x: 445, y: 235, w: 70, h: 70 }
             ];
+            this.player.x = 340;
             this.fixedCrates = [
                 { x: 160, y: 200, type: 'SHOTGUN', respawnTimer: 0 },
                 { x: 800, y: 340, type: 'RAILGUN', respawnTimer: 0 },
@@ -3307,7 +3327,7 @@ class Game {
     }
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('DOMContentLoaded', () => {
     const game = new Game();
     game.start();
 });
