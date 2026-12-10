@@ -290,12 +290,13 @@
             background: rgba(0, 0, 0, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.35);
             color: #fff;
-            padding: 3px 8px;
+            padding: 4px 9px;
             font-family: inherit;
             font-size: 11px;
             font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
+            touch-action: manipulation;
         }
         .hud-mini-btn:hover:not(:disabled) {
             border-color: #2ecc71;
@@ -304,6 +305,14 @@
         .hud-mini-btn.scrap-drop {
             border-color: #f1c40f;
             color: #f1c40f;
+        }
+        .hud-mini-btn.pause-btn {
+            border-color: #3498db;
+            color: #3498db;
+        }
+        .hud-mini-btn.pause-btn:hover {
+            background: rgba(52, 152, 219, 0.25);
+            color: #fff;
         }
         .hud-mini-btn:disabled {
             opacity: 0.4;
@@ -441,6 +450,7 @@
                 <div class="hud-btn-group">
                     <button id="hud-airdrop-btn" class="hud-mini-btn scrap-drop" type="button">📦 DROP 75⚙️ [B]</button>
                     <button id="hud-mute-btn" class="hud-mini-btn" type="button">🔊 [M]</button>
+                    <button id="hud-pause-btn" class="hud-mini-btn pause-btn" type="button" aria-label="Pause Game">⏸ PAUSE</button>
                 </div>
             </div>
         </div>
@@ -621,12 +631,12 @@ const StorageManager = {
         highScore: 0,
         bestArena: 1,
         scrap: 0,
-        threatLevel: 'NORMAL', // 'NORMAL', 'NIGHTMARE', 'APOCALYPSE'
+        threatLevel: 'NORMAL',
         upgrades: {
-            ammo: 0,       // Base max 5 (+3 ammo/lv = +15 max), Mastery unlocks Score Multiplier (+5%/lv)
-            grenade: 0,    // Base max 2 (+1 max/start grenade), Mastery unlocks Explosion Radius (+10%/lv)
-            melee: 0,      // Base max 3 (-15% cooldown), Mastery unlocks Crit/Knockback Damage (+15%/lv)
-            flashlight: 0  // Base max 3 (+15% range), Mastery unlocks Scrap Magnet & Drop Bonus (+10%/lv)
+            ammo: 0,
+            grenade: 0,
+            melee: 0,
+            flashlight: 0
         },
         mastery: {
             ammo: 0,
@@ -635,9 +645,9 @@ const StorageManager = {
             flashlight: 0
         },
         consumables: {
-            extraHeart: false,   // 100 Scrap: +1 Max Heart for next run
-            heavyStart: false,   // 120 Scrap: Start with Railgun (10 shots)
-            autoMedkit: false    // 150 Scrap: Auto-revive once on fatal hit
+            extraHeart: false,
+            heavyStart: false,
+            autoMedkit: false
         },
         settings: {
             masterVol: 0.8,
@@ -1358,7 +1368,7 @@ class Game {
         this.specialAmmo = 0;
         this.grenades = 1;
         this.arena = 1;
-        this.loopCount = 0; // 0 = Arenas 1-5, 1+ = Endless Overdrive Loop
+        this.loopCount = 0;
         this.timer = 60;
         this.lastTime = 0;
 
@@ -1439,6 +1449,7 @@ class Game {
         this.hudScrap = document.getElementById('hud-scrap');
         this.hudAirdropBtn = document.getElementById('hud-airdrop-btn');
         this.hudMuteBtn = document.getElementById('hud-mute-btn');
+        this.hudPauseBtn = document.getElementById('hud-pause-btn');
 
         this.bossHud = document.getElementById('boss-hud');
         this.bossNameEl = document.getElementById('boss-name');
@@ -1491,12 +1502,25 @@ class Game {
             this.setState('TITLE');
         });
 
-        // In-Run Emergency Airdrop & Mute Buttons
+        // In-Run Emergency Airdrop, Mute & Pause Buttons (Touch & Click friendly)
         this.hudAirdropBtn.addEventListener('click', () => {
             this.triggerEmergencyAirdrop();
         });
         this.hudMuteBtn.addEventListener('click', () => {
             this.toggleMute();
+        });
+        this.hudPauseBtn.addEventListener('click', () => {
+            if (this.state === 'PLAYING') {
+                sound.unlockAudio();
+                this.setState('PAUSED');
+            }
+        });
+
+        // Auto-pause if mobile browser loses focus / switches tabs
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && this.state === 'PLAYING') {
+                this.setState('PAUSED');
+            }
         });
 
         // Pause Buttons
@@ -1591,7 +1615,8 @@ class Game {
         const shareHandler = () => {
             const text = `🧟 I survived to Arena ${this.arena} (${StorageManager.data.threatLevel}) in IKARI ZOMBIES with ${this.score} pts and ${this.kills} kills!`;
             if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-            alert('Score copied to clipboard:\n' + text);
+            alert('Score copied to clipboard:
+' + text);
         };
         document.getElementById('share-go-btn').addEventListener('click', shareHandler);
         document.getElementById('share-vic-btn').addEventListener('click', shareHandler);
@@ -1727,7 +1752,6 @@ class Game {
         const grid = document.getElementById('shop-grid');
         grid.innerHTML = '';
 
-        // Stretched Upgrade Costs + Overclock Mastery Tiers after Maxing
         const items = [
             {
                 key: 'ammo',
@@ -1808,7 +1832,6 @@ class Game {
             grid.appendChild(card);
         });
 
-        // Pre-Run Tactical Consumables
         const cGrid = document.getElementById('consumables-grid');
         cGrid.innerHTML = '';
 
@@ -1892,13 +1915,11 @@ class Game {
         this.doubleScrapClaimed = false;
         this.loopCount = 0;
 
-        // Capped starting ammo bonus (+3/lv, max +15) so scarce-ammo tension holds
         this.ammo = 30 + (upg.ammo * 3);
         this.grenades = 1 + upg.grenade;
         this.weaponType = 'PISTOL';
         this.specialAmmo = 0;
 
-        // Consume equipped pre-run tactical items
         const startingMaxHp = con.extraHeart ? 4 : 3;
         this.autoMedkitAvailable = Boolean(con.autoMedkit);
         if (con.heavyStart) {
@@ -1930,7 +1951,7 @@ class Game {
         }
 
         const prevMaxHp = this.player ? this.player.maxHp : (overrideMaxHp || 3);
-        const prevHp = this.player ? Math.min(prevMaxHp, this.player.hp + 1) : prevMaxHp; // Heal +1 Heart between arenas
+        const prevHp = this.player ? Math.min(prevMaxHp, this.player.hp + 1) : prevMaxHp;
 
         this.timer = 60;
         this.zombies = [];
@@ -1964,7 +1985,6 @@ class Game {
             magnetTimer: 0
         };
 
-        // Cycle map layouts 1..5 even during Endless Overdrive (Arena 6+)
         const mapLayout = ((arenaNum - 1) % 5) + 1;
 
         if (mapLayout === 1) {
@@ -2120,7 +2140,6 @@ class Game {
         }
 
         if (this.player.hp <= 0) {
-            // Check Pre-Run Auto-Inject Adrenaline Consumable
             if (this.autoMedkitAvailable) {
                 this.autoMedkitAvailable = false;
                 this.player.hp = 2;
@@ -2330,7 +2349,7 @@ class Game {
             }
         }
 
-        // Wave Enemy Spawning (scaled by Threat Level & Loop Count)
+        // Wave Enemy Spawning
         if (!this.boss && this.bossWarningTimer <= 0) {
             this.spawnTimer += dt;
             const cfg = this.getThreatConfig();
@@ -2464,7 +2483,7 @@ class Game {
             }
         }
 
-        // Update Grenades (Blast radius boosted by Grenade Mastery)
+        // Update Grenades
         const blastRadius = 105 * (1 + StorageManager.data.mastery.grenade * 0.10);
         for (let i = this.grenadeObjs.length - 1; i >= 0; i--) {
             const g = this.grenadeObjs[i];
@@ -2511,7 +2530,7 @@ class Game {
             }
         }
 
-        // Update Drops (Magnet range scaled by Flashlight Mastery)
+        // Update Drops
         const passiveMagnetRadius = StorageManager.data.mastery.flashlight * 35;
         for (let i = this.drops.length - 1; i >= 0; i--) {
             const d = this.drops[i];
@@ -2723,8 +2742,6 @@ class Game {
         const cfg = this.getThreatConfig();
         const loopHpBonus = this.loopCount * 1;
         const loopSpeedBonus = Math.min(0.6, this.loopCount * 0.12);
-
-        // Dynamic late-arena HP scaling: Walkers in Arena 4-5 gain +1 base HP
         const arenaWalkerBonus = mapLayout >= 4 ? 1 : 0;
 
         let type = 'WALKER';
